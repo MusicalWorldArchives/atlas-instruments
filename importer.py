@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Importe les instruments peu connus, pays par pays. Reprend là où il s'est arrêté."""
+import json,os,re,sys,time,unicodedata,urllib.parse,urllib.request,pathlib,html
+UA='AtlasInstruments/2.0 (https://github.com/%s)'%os.getenv('GITHUB_REPOSITORY','atlas-local')
+SEUIL=int(os.getenv('SEUIL','30'))  # nombre maximal de Wikipédias : au-delà, instrument jugé connu
+D=pathlib.Path('data/wikidata')
+CONNUS=r"\b(violon|violin|alto|viola|violoncelle|cello|contrebasse|double bass|piano|fl[uû]te traversi[eè]re|piccolo|hautbois|oboe|clarinet\w*|basson|bassoon|cor d'harmonie|french horn|trompette|trumpet|trombone|tuba|timbales?|timpani|harpe de concert|pedal harp|orgue|organ|guitare|guitar|batterie|drum kit|saxophone|synth\w*|accord[eé]on|accordion|harmonica|ukul[eé]l[eé]|banjo|xylophone|triangle|cymbales?)\b"
+
+def get(url,params):
+    req=urllib.request.Request(url+'?'+urllib.parse.urlencode(params),headers={'User-Agent':UA})
+    for essai in range(6):
+        try:
+            with urllib.request.urlopen(req,timeout=90) as r:
+                time.sleep(1);return json.load(r)
+        except Exception as e:
+            print('nouvel essai :',e);time.sleep(15*(essai+1))
+    raise RuntimeError('Service Wikimedia indisponible, relancez plus tard.')
+def sparql(q):return [{k:v['value'] for k,v in b.items()} for b in get('https://query.wikidata.org/sparql',{'query':q,'format':'json'})['results']['bindings']]
+def lots(l,n):
+    for i in range(0,len(l),n):yield l[i:i+n]
+def slug(s):return re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFKD',s).encode('ascii','ignore').decode().lower()).strip('-')
+BASE='{?i wdt:P279+ wd:Q34379. ?i wdt:P495|wdt:P17 ?p. ?p wdt:P299 ?iso.}'
+
+def pays():
+    return sparql('SELECT ?p ?iso ?pLabel WHERE{ {SELECT DISTINCT ?p ?iso WHERE '+BASE+'} SERVICE wikibase:label{bd:serviceParam wikibase:language "fr,en".}}')
+
+def medias(noms):
+    """Auteur et licence de chaque fichier Commons ; seuls les fichiers libres sont gardés."""
+    res={}
+    for lot in lots(sorted(noms),40):
+        r=get('https://commons.wikimedia.org/w/api.php',{'action':'query','format':'json','prop':'imageinfo','iiprop':'url|extmetadata','iiurlwidth':900,'titles':'|'.join('File:'+n for n in lot)})['query']
+        retour={n['to']:n['from'] for n in r.get('normalized',[])}
+        for p in r['pages'].values():
+            if 'imageinfo' not in p:continue
+            i=p['imageinfo'][0];m=i.get('extmetadata',{})
+            val=lambda k:html.unescape(re.sub('<[^>]+>','',m.get(k,{}).get('value',''))).strip()
+            lic=val('LicenseShortName')
+            if not re.match(r'(CC|Public domain|GFDL)',lic,re.I):continue
+            if not val('Artist') and lic.upper().startswith('CC BY'):continue
+            titre=retour.get(p['title'],p['title']).split(':',1)[1]
+            res[titre]={'url':i.get('thumburl') or i['url'],'page':i['descriptionurl'],'credit':val('Artist') or 'auteur non indiqué','licence':lic}
+    return res
+
+def traiter(p):
+    q=p['p'].rsplit('/',1)[1]
+    rows=sparql('''SELECT ?i ?iLabel ?iDescription ?n ?img ?son ?fr ?en ?typeLabel ?peupleLabel WHERE{
+ ?i wdt:P279+ wd:Q34379; wdt:P495|wdt:P17 wd:%s; wikibase:sitelinks ?n. FILTER(?n>0 && ?n<=%d)
+ OPTIONAL{?i wdt:P18 ?img} OPTIONAL{?i wdt:P51 ?son} OPTIONAL{?i wdt:P279 ?type} OPTIONAL{?i wdt:P2341 ?peuple}
+ OPTIONAL{?fr schema:about ?i; schema:isPartOf <https://fr.wikipedia.org/>} OPTIONAL{?en schema:about ?i; schema:isPartOf <https://en.wikipedia.org/>}
+ SERVICE wikibase:label{bd:serviceParam wikibase:language "fr,en". ?i rdfs:label ?iLabel; schema:description ?iDescription. ?type rdfs:label ?typeLabel. ?peuple rdfs:label ?peupleLabel.}}'''%(q,SEUIL))
+    fiches={}
+    for r in rows:
+        k=r['i'].rsplit('/',1)[1]
+        f=fiches.setdefault(k,{'qid':k,'nom':r['iLabel'],'desc':r.get('iDescription',''),'types':set(),'peuples':set(),'fr':r.get('fr'),'en':r.get('en'),'img':None,'son':None})
+        for cle,col in(('img','img'),('son','son')):
+            if r.get(col):f[cle]=urllib.parse.unquote(r[col].rsplit('/',1)[1])
+        if r.get('typeLabel'):f['types'].add(r['typeLabel'])
+        if r.get('peupleLabel'):f['peuples'].add(r['peupleLabel'])
+    garde=[f for f in fiches.values() if (f['fr'] or f['en']) and not re.fullmatch(r'Q\d+',f['nom']) and not re.search(CONNUS,f['nom'],re.I)
+           and not any(re.search(r'guitare [eé]lectrique|electric guitar|synth|piano',t,re.I) for t in f['types'])]
+    lib=medias({f[c] for f in garde for c in('img','son') if f[c]})
+    textes={}
+    titres=[urllib.parse.unquote(f['fr'].rsplit('/wiki/',1)[1]).replace('_',' ') for f in garde if f['fr']]
+    for lot in lots(titres,20):
+        r=get('https://fr.wikipedia.org/w/api.php',{'action':'query','format':'json','prop':'extracts','exintro':1,'explaintext':1,'exlimit':20,'titles':'|'.join(lot)})['query']
+        textes.update({x['title']:x.get('extract','') for x in r['pages'].values()})
+    out=[]
+    for f in garde:
+        t=textes.get(urllib.parse.unquote(f['fr'].rsplit('/wiki/',1)[1]).replace('_',' '),'') if f['fr'] else ''
+        src=[['Wikidata','https://www.wikidata.org/wiki/'+f['qid']]]+[[n,f[c]] for n,c in(('Wikipédia en français','fr'),('Wikipédia en anglais','en')) if f[c]]
+        out.append({'slug':slug(f['nom'])+'-'+f['qid'].lower(),'nom':f['nom'][:1].upper()+f['nom'][1:],'pays':p['iso'],'region':', '.join(sorted(f['peuples'])),
+          'type':', '.join(sorted(f['types'])[:2]),'origine':f['desc'],'histoire':[x for x in t.split('\n') if x.strip()],'extrait':bool(t),
+          'image':lib.get(f['img']),'son':lib.get(f['son']),'sources':src})
+    return out
+
+if __name__=='__main__':
+    D.mkdir(parents=True,exist_ok=True);S=pathlib.Path('data/suivi.json')
+    suivi=json.loads(S.read_text()) if S.exists() else {}
+    if not isinstance(suivi.get('traites'),dict):suivi={'traites':{},'noms':{}}
+    debut=time.time()
+    for p in sorted(pays(),key=lambda p:p['pLabel']):
+        if p['iso'] in suivi['traites']:continue
+        if time.time()-debut>int(os.getenv('DUREE_MAX','3000')):print('Pause : relancez pour continuer.');break
+        try:fiches=traiter(p)
+        except Exception as e:print(p['pLabel'],'à reprendre :',e);continue
+        (D/f"{p['iso']}.json").write_text(json.dumps(fiches,ensure_ascii=False))
+        suivi['traites'][p['iso']]=len(fiches);suivi['noms'][p['iso']]=p['pLabel'];S.write_text(json.dumps(suivi,ensure_ascii=False,indent=1))
+        print(p['pLabel'],len(fiches),'fiches | total',sum(suivi['traites'].values()))
