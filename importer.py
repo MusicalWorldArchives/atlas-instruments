@@ -2,7 +2,7 @@
 """Importe les instruments peu connus, pays par pays. Reprend là où il s'est arrêté."""
 import json,os,re,sys,time,unicodedata,urllib.parse,urllib.request,pathlib,html
 UA='AtlasInstruments/2.0 (https://github.com/%s)'%os.getenv('GITHUB_REPOSITORY','atlas-local')
-SEUIL=int(os.getenv('SEUIL','30'))  # nombre maximal de Wikipédias : au-delà, instrument jugé connu
+SEUIL=int(os.getenv('SEUIL','45'))  # nombre maximal de Wikipédias : au-delà, instrument jugé connu
 D=pathlib.Path('data/wikidata')
 CONNUS=r"\b(violon|violin|alto|viola|violoncelle|cello|contrebasse|double bass|piano|fl[uû]te traversi[eè]re|piccolo|hautbois|oboe|clarinet\w*|basson|bassoon|cor d'harmonie|french horn|trompette|trumpet|trombone|tuba|timbales?|timpani|harpe de concert|pedal harp|orgue|organ|guitare|guitar|batterie|drum kit|saxophone|synth\w*|accord[eé]on|accordion|harmonica|ukul[eé]l[eé]|banjo|xylophone|triangle|cymbales?)\b"
 
@@ -27,9 +27,14 @@ def pays():
     print(len(ids),'types d’instruments dans Wikidata')
     res={}
     for lot in lots(ids,250):
-        for r in sparql('SELECT ?i ?p ?iso ?pLabel WHERE{'+valeurs(lot)+' ?i wikibase:sitelinks ?n. FILTER(?n>0 && ?n<=%d) ?i wdt:P495|wdt:P17 ?p. ?p wdt:P299 ?iso. SERVICE wikibase:label{bd:serviceParam wikibase:language "fr,en". ?p rdfs:label ?pLabel.}}'%SEUIL):
+        for r in sparql('SELECT ?i ?p ?iso ?pLabel WHERE{'+valeurs(lot)+' ?i wikibase:sitelinks ?n. FILTER(?n>0 && ?n<=%d) ?i wdt:P495|wdt:P17|wdt:P2341 ?x. ?x wdt:P17? ?p. ?p wdt:P299 ?iso. SERVICE wikibase:label{bd:serviceParam wikibase:language "fr,en". ?p rdfs:label ?pLabel.}}'%SEUIL):
             p=res.setdefault(r['iso'],{'iso':r['iso'],'pLabel':r.get('pLabel',r['iso']),'ids':set()})
             p['ids'].add(r['i'].rsplit('/',1)[1])
+    places=set().union(*[p['ids'] for p in res.values()]) if res else set()
+    autres=set()
+    for lot in lots([i for i in ids if i not in places],300):
+        autres|={r['i'].rsplit('/',1)[1] for r in sparql('SELECT ?i WHERE{'+valeurs(lot)+' ?i wikibase:sitelinks ?n. FILTER(?n>0 && ?n<=%d) FILTER EXISTS{?a schema:about ?i; schema:isPartOf ?w. VALUES ?w {<https://fr.wikipedia.org/> <https://en.wikipedia.org/>}}}'%SEUIL)}
+    res['000']={'iso':'000','pLabel':'Pays non précisé','ids':autres}
     return list(res.values())
 
 def medias(noms):
@@ -66,25 +71,37 @@ def traiter(p):
         if r.get('peupleLabel'):f['peuples'].add(r['peupleLabel'])
     garde=[f for f in fiches.values() if (f['fr'] or f['en']) and not re.fullmatch(r'Q\d+',f['nom']) and not re.search(CONNUS,f['nom'],re.I)
            and not any(re.search(r'guitare [eé]lectrique|electric guitar|synth|piano',t,re.I) for t in f['types'])]
-    lib=medias({f[c] for f in garde for c in('img','son') if f[c]})
+    titre=lambda u:urllib.parse.unquote(u.rsplit('/wiki/',1)[1]).replace('_',' ')
+    def wiki(lang,titres,extra):
+        res={}
+        for lot in lots(titres,20):
+            r=get(f'https://{lang}.wikipedia.org/w/api.php',{'action':'query','format':'json','titles':'|'.join(lot),**extra})['query']
+            res.update({x['title']:x for x in r['pages'].values()})
+        return res
     textes={}
-    titres=[urllib.parse.unquote(f['fr'].rsplit('/wiki/',1)[1]).replace('_',' ') for f in garde if f['fr']]
-    for lot in lots(titres,20):
-        r=get('https://fr.wikipedia.org/w/api.php',{'action':'query','format':'json','prop':'extracts','exintro':1,'explaintext':1,'exlimit':20,'titles':'|'.join(lot)})['query']
-        textes.update({x['title']:x.get('extract','') for x in r['pages'].values()})
+    for lang in('fr','en'):
+        pages=wiki(lang,[titre(f[lang]) for f in garde if f[lang]],{'prop':'extracts|pageimages','exintro':1,'explaintext':1,'exlimit':20,'piprop':'name','pilimit':20})
+        for f in garde:
+            if not f[lang]:continue
+            x=pages.get(titre(f[lang]),{})
+            if x.get('extract') and f['qid'] not in textes:textes[f['qid']]=(lang,x['extract'])
+            f['img']=f['img'] or x.get('pageimage')
+    lib=medias({f[c] for f in garde for c in('img','son') if f[c]})
     out=[]
     for f in garde:
-        t=textes.get(urllib.parse.unquote(f['fr'].rsplit('/wiki/',1)[1]).replace('_',' '),'') if f['fr'] else ''
+        lang,t=textes.get(f['qid'],('',''))
         src=[['Wikidata','https://www.wikidata.org/wiki/'+f['qid']]]+[[n,f[c]] for n,c in(('Wikipédia en français','fr'),('Wikipédia en anglais','en')) if f[c]]
         out.append({'slug':slug(f['nom'])+'-'+f['qid'].lower(),'nom':f['nom'][:1].upper()+f['nom'][1:],'pays':p['iso'],'region':', '.join(sorted(f['peuples'])),
-          'type':', '.join(sorted(f['types'])[:2]),'origine':f['desc'],'histoire':[x for x in t.split('\n') if x.strip()],'extrait':bool(t),
+          'type':', '.join(sorted(f['types'])[:2]),'origine':f['desc'],'histoire':[x for x in t.split('\n') if x.strip()],'extrait':lang,
           'image':lib.get(f['img']),'son':lib.get(f['son']),'sources':src})
     return out
 
 if __name__=='__main__':
     D.mkdir(parents=True,exist_ok=True);S=pathlib.Path('data/suivi.json')
     suivi=json.loads(S.read_text()) if S.exists() else {}
-    if not isinstance(suivi.get('traites'),dict):suivi={'traites':{},'noms':{}}
+    if suivi.get('version')!=3:
+        suivi={'version':3,'traites':{},'noms':{}}
+        for f in D.glob('*.json'):f.unlink()
     debut=time.time()
     for p in sorted(pays(),key=lambda p:p['pLabel']):
         if p['iso'] in suivi['traites']:continue
