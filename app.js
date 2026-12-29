@@ -3,7 +3,7 @@ const calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let tout=[],limite=48,formes=[],chemin,g,zoom;
 const el=(t,o={})=>Object.assign(document.createElement(t),o);
 function montrer(){const c=$('pays').value,q=sans($('q').value);
- const l=tout.filter(f=>(!c||f.c===c)&&(!$('son').checked||f.a)&&sans(`${f.n} ${f.r} ${f.t} ${f.p}`).includes(q));
+ const l=tout.filter(f=>(!c||f.c.includes(c))&&(!$('son').checked||f.a)&&sans(`${f.n} ${f.r} ${f.t} ${f.p}`).includes(q));
  $('titre').textContent=`${l.length} instrument${l.length>1?'s':''}`;
  $('grille').replaceChildren(...l.slice(0,limite).map((f,k)=>{const a=el('a',{href:`instruments/${f.s}/index.html`,className:'carte'});a.style.animationDelay=`${(k%12)*50}ms`;
   a.append(f.i?el('img',{src:f.i,alt:'',loading:'lazy'}):el('span',{className:'sansimg',textContent:f.n[0]}),el('strong',{textContent:f.n}),el('small',{textContent:[f.p,f.r].filter(Boolean).join(', ')}));return a}));
@@ -13,7 +13,7 @@ function viser(id){const f=formes.find(d=>d.id===id);let t=d3.zoomIdentity;
  if(f){const[[a,b],[c,d]]=chemin.bounds(id==='250'?{type:'MultiPoint',coordinates:[[-5,42],[8,51]]}:f),k=Math.max(1,Math.min(8,.5/Math.max((c-a)/960,(d-b)/500)));t=t.translate(480,250).scale(k).translate(-(a+c)/2,-(b+d)/2)}
  d3.select('#carte').transition().duration(calme?0:1100).call(zoom.transform,t)}
 function choisir(id){$('pays').value=id;limite=48;montrer();if(zoom)viser(id)}
-d3.json('index.json').then(async l=>{tout=l;const n=d3.rollup(l,v=>v.length,d=>d.c),noms=new Map(l.map(f=>[f.c,f.p]));
+d3.json('index.json').then(async l=>{tout=l;const paires=l.flatMap(f=>f.c.map((c,k)=>[c,f.n2[k]])),n=d3.rollup(paires,v=>v.length,d=>d[0]),noms=new Map(paires);
  $('total').textContent=`${l.length} fiches, ${n.size} pays. Cliquez sur un pays.`;
  $('pays').append(new Option('Tous les pays',''),...[...noms].sort((a,b)=>a[1].localeCompare(b[1],'fr')).map(([c,p])=>new Option(`${p} (${n.get(c)})`,c)));
  $('q').oninput=$('son').onchange=()=>{limite=48;montrer()};$('pays').onchange=e=>choisir(e.target.value);$('plus').onclick=()=>{limite+=48;montrer()};

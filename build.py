@@ -17,17 +17,21 @@ def page(titre,corps,r,script=''):
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="{r}style.css"></head>
 <body><nav><a href="{r}index.html">Atlas des instruments méconnus</a><a href="{r}apropos.html">Méthode et crédits</a></nav>{corps}{script}</body></html>'''
 def credit(m):return f'{h(m["credit"])}, {h(m["licence"])}, <a href="{h(m["page"])}">fichier sur Wikimedia Commons</a>'
+uniques={}
+for f in fiches.values():
+    u=uniques.setdefault(f['slug'],dict(f,codes=set()));u['codes'].add(f['pays'])
 index=[]
-for f in sorted(fiches.values(),key=lambda f:slug(f['nom'])):
-    i,s=f['image'],f['son'];nom=NOMS.get(f['pays'],f['pays'])
+for f in sorted(uniques.values(),key=lambda f:slug(f['nom'])):
+    i,s=f['image'],f['son'];codes=sorted(f['codes'],key=lambda c:NOMS.get(c,c));nom=', '.join(NOMS.get(c,c) for c in codes)
+    liens=', '.join(f'<a href="../../index.html?pays={c}">{h(NOMS.get(c,c))}</a>' for c in codes)
     img=f'<figure><img src="{h(i["url"])}" alt="{h(f["nom"])}"><figcaption>{credit(i)}</figcaption></figure>' if i else ''
     son=f'<audio controls preload="none" src="{h(s["url"])}"></audio><p class="note">{credit(s)}</p>' if s else '<p class="note">Pas de son libre disponible pour cette fiche.</p>'
     faits=[('Pays',nom),('Peuple ou région',f.get('region')),('Catégorie',f.get('type'))]
     hist=''.join(f'<p>{h(x)}</p>' for x in f['histoire']) or '<p class="note">Pas encore d’historique en français. Consultez les sources.</p>'
     if f.get('extrait'):hist+='<p class="note">Texte : introduction de Wikipédia en français, licence CC BY-SA 4.0 (auteurs dans l’historique de l’article).</p>'
-    corps=f'<main class="fiche"><p><a href="../../index.html?pays={f["pays"]}">{h(nom)}</a></p><h1>{h(f["nom"])}</h1><div class="deux">{img}<dl>'+''.join(f'<dt>{a}</dt><dd>{h(b)}</dd>' for a,b in faits if b)+f'</dl></div><h2>Origine</h2><p>{h(f["origine"])}</p><h2>Histoire</h2>{hist}<h2>Écouter</h2>{son}<h2>Sources</h2><ul>'+''.join(f'<li><a href="{h(u)}">{h(n)}</a></li>' for n,u in f['sources'])+'</ul></main>'
+    corps=f'<main class="fiche"><p>{liens}</p><h1>{h(f["nom"])}</h1><div class="deux">{img}<dl>'+''.join(f'<dt>{a}</dt><dd>{h(b)}</dd>' for a,b in faits if b)+f'</dl></div><h2>Origine</h2><p>{h(f["origine"])}</p><h2>Histoire</h2>{hist}<h2>Écouter</h2>{son}<h2>Sources</h2><ul>'+''.join(f'<li><a href="{h(u)}">{h(n)}</a></li>' for n,u in f['sources'])+'</ul></main>'
     d=S/'instruments'/f['slug'];d.mkdir(parents=True);(d/'index.html').write_text(page(f['nom'],corps,'../../'))
-    index.append({'s':f['slug'],'n':f['nom'],'c':f['pays'],'p':nom,'r':f.get('region',''),'t':f.get('type',''),'i':i['url'] if i else '','a':bool(s)})
+    index.append({'s':f['slug'],'n':f['nom'],'c':codes,'n2':[NOMS.get(c,c) for c in codes],'p':nom,'r':f.get('region',''),'t':f.get('type',''),'i':i['url'] if i else '','a':bool(s)})
 (S/'index.json').write_text(json.dumps(index,ensure_ascii=False))
 accueil='''<header><h1>Les instruments que les orchestres ignorent</h1><p id="total"></p></header><div id="cadre"><svg id="carte" viewBox="0 0 960 500" role="img" aria-label="Carte du monde"></svg></div>
 <main><div id="filtres"><input id="q" type="search" placeholder="Chercher un instrument, un peuple" aria-label="Chercher"><select id="pays" aria-label="Pays"></select><label><input id="son" type="checkbox"> Avec son</label></div><h2 id="titre"></h2><div id="grille"></div><button id="plus">Afficher plus</button></main>'''
