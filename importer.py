@@ -7,7 +7,7 @@ D=pathlib.Path('data/wikidata')
 CONNUS=r"\b(violon|violin|alto|viola|violoncelle|cello|contrebasse|double bass|piano|fl[uû]te traversi[eè]re|piccolo|hautbois|oboe|clarinet\w*|basson|bassoon|cor d'harmonie|french horn|trompette|trumpet|trombone|tuba|timbales?|timpani|harpe de concert|pedal harp|orgue|organ|guitare|guitar|batterie|drum kit|saxophone|synth\w*|accord[eé]on|accordion|harmonica|ukul[eé]l[eé]|banjo|xylophone|triangle|cymbales?)\b"
 
 def get(url,params):
-    req=urllib.request.Request(url+'?'+urllib.parse.urlencode(params),headers={'User-Agent':UA})
+    req=urllib.request.Request(url,data=urllib.parse.urlencode(params).encode(),headers={'User-Agent':UA})
     for essai in range(6):
         try:
             with urllib.request.urlopen(req,timeout=90) as r:
@@ -19,10 +19,18 @@ def sparql(q):return [{k:v['value'] for k,v in b.items()} for b in get('https://
 def lots(l,n):
     for i in range(0,len(l),n):yield l[i:i+n]
 def slug(s):return re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFKD',s).encode('ascii','ignore').decode().lower()).strip('-')
-BASE='{?i wdt:P279+ wd:Q34379. ?i wdt:P495|wdt:P17 ?p. ?p wdt:P299 ?iso.}'
+def valeurs(ids):return 'VALUES ?i {'+' '.join('wd:'+i for i in ids)+'}'
 
 def pays():
-    return sparql('SELECT ?p ?iso ?pLabel WHERE{ {SELECT DISTINCT ?p ?iso WHERE '+BASE+'} SERVICE wikibase:label{bd:serviceParam wikibase:language "fr,en".}}')
+    """Trois temps, en petites requêtes : les instruments, puis leurs pays par lots."""
+    ids=[r['i'].rsplit('/',1)[1] for r in sparql('SELECT DISTINCT ?i WHERE{?i wdt:P279+ wd:Q34379.}')]
+    print(len(ids),'types d’instruments dans Wikidata')
+    res={}
+    for lot in lots(ids,250):
+        for r in sparql('SELECT ?i ?p ?iso ?pLabel WHERE{'+valeurs(lot)+' ?i wikibase:sitelinks ?n. FILTER(?n>0 && ?n<=%d) ?i wdt:P495|wdt:P17 ?p. ?p wdt:P299 ?iso. SERVICE wikibase:label{bd:serviceParam wikibase:language "fr,en". ?p rdfs:label ?pLabel.}}'%SEUIL):
+            p=res.setdefault(r['iso'],{'iso':r['iso'],'pLabel':r.get('pLabel',r['iso']),'ids':set()})
+            p['ids'].add(r['i'].rsplit('/',1)[1])
+    return list(res.values())
 
 def medias(noms):
     """Auteur et licence de chaque fichier Commons ; seuls les fichiers libres sont gardés."""
@@ -42,12 +50,12 @@ def medias(noms):
     return res
 
 def traiter(p):
-    q=p['p'].rsplit('/',1)[1]
-    rows=sparql('''SELECT ?i ?iLabel ?iDescription ?n ?img ?son ?fr ?en ?typeLabel ?peupleLabel WHERE{
- ?i wdt:P279+ wd:Q34379; wdt:P495|wdt:P17 wd:%s; wikibase:sitelinks ?n. FILTER(?n>0 && ?n<=%d)
+    rows=[]
+    for lot in lots(sorted(p['ids']),100):
+        rows+=sparql('''SELECT ?i ?iLabel ?iDescription ?img ?son ?fr ?en ?typeLabel ?peupleLabel WHERE{ %s
  OPTIONAL{?i wdt:P18 ?img} OPTIONAL{?i wdt:P51 ?son} OPTIONAL{?i wdt:P279 ?type} OPTIONAL{?i wdt:P2341 ?peuple}
  OPTIONAL{?fr schema:about ?i; schema:isPartOf <https://fr.wikipedia.org/>} OPTIONAL{?en schema:about ?i; schema:isPartOf <https://en.wikipedia.org/>}
- SERVICE wikibase:label{bd:serviceParam wikibase:language "fr,en". ?i rdfs:label ?iLabel; schema:description ?iDescription. ?type rdfs:label ?typeLabel. ?peuple rdfs:label ?peupleLabel.}}'''%(q,SEUIL))
+ SERVICE wikibase:label{bd:serviceParam wikibase:language "fr,en". ?i rdfs:label ?iLabel; schema:description ?iDescription. ?type rdfs:label ?typeLabel. ?peuple rdfs:label ?peupleLabel.}}'''%valeurs(lot))
     fiches={}
     for r in rows:
         k=r['i'].rsplit('/',1)[1]
