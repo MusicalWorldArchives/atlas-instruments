@@ -61,7 +61,13 @@ for f in liste:
     voisins=parpays[codes[0]];k=voisins.index(f)
     autres=[voisins[(k+d)%len(voisins)] for d in range(1,min(5,len(voisins)))]
     autres=('<section class="reveler"><h2>Dans le même pays</h2><div class="grille">'+''.join(vignette(a,'../../') for a in autres)+'</div></section>') if autres else ''
-    corps=nav('../../')+f'<main class="fiche"><div class="entete">{liens}<h1>{h(f["nom"])}</h1></div><div class="deux">{img}<div class="texte"><dl>'+''.join(f'<dt>{a}</dt><dd>{h(b)}</dd>' for a,b in faits if b)+f'</dl><h2>Origine</h2><p>{h(f["origine"] or "Non renseignée.")}</p><h2>Écouter</h2>{son}</div></div><section class="reveler"><h2>Histoire</h2>{hist}</section><section class="reveler"><h2>Sources</h2><ul>'+''.join(f'<li><a href="{h(u)}">{h(n)}</a></li>' for n,u in f['sources'])+f'</ul></section>{autres}</main><dialog id="loupe"><img alt=""></dialog>'
+    fond=f'<div class="fond" style="background-image:url(&quot;{h(mini(i["url"]))}&quot;)"></div>' if i else ''
+    fleches=''
+    if len(voisins)>1:
+        for sens,d_,fl in(('prec',-1,'←'),('suiv',1,'→')):
+            v=voisins[(k+d_)%len(voisins)]
+            fleches+=f'<a class="fleche {sens}" href="../{v["slug"]}/index.html" title="{h(v["nom"])}"><b>{fl}</b><span>{h(v["nom"])}</span></a>'
+    corps=fond+fleches+nav('../../')+f'<main class="fiche"><div class="entete">{liens}<h1>{h(f["nom"])}</h1></div><div class="deux">{img}<div class="texte"><dl>'+''.join(f'<dt>{a}</dt><dd>{h(b)}</dd>' for a,b in faits if b)+f'</dl><h2>Origine</h2><p>{h(f["origine"] or "Non renseignée.")}</p><h2>Écouter</h2>{son}</div></div><section class="reveler"><h2>Histoire</h2>{hist}</section><section class="reveler"><h2>Sources</h2><ul>'+''.join(f'<li><a href="{h(u)}">{h(n)}</a></li>' for n,u in f['sources'])+f'</ul></section>{autres}</main><dialog id="loupe"><img alt=""></dialog>'
     d=S/'instruments'/f['slug'];d.mkdir(parents=True);(d/'index.html').write_text(page(f['nom'],corps,'../../','<script src="../../fiche.js"></script>'))
     index.append({'s':f['slug'],'n':f['nom'],'c':codes,'n2':[NOMS.get(c,c) for c in codes],'r':f.get('region',''),'t':f.get('type',''),'i':mini(i['url']) if i else '','g':i['url'] if i else '','a':bool(s)})
 (S/'index.json').write_text(json.dumps(index,ensure_ascii=False,separators=(',',':')))
@@ -71,13 +77,13 @@ accueil=f'''<header class="barre"><a class="marque" href="index.html">{TITRE}</a
 <div class="onglets" role="group" aria-label="Vue"><i id="curseur"></i><button id="vueGlobe" aria-pressed="true">Globe</button><button id="vueCatalogue" aria-pressed="false">Catalogue</button></div></header>
 <div id="chargement"><div class="orbite"><i></i><i></i><i></i></div><p>Accord des instruments</p></div>
 <section id="scene"><div id="etoiles"></div><div id="globe"></div><a id="vedette" hidden></a><div id="ruban" aria-label="Instruments au hasard"><div></div></div><div id="intro"><h1>{TITRE}</h1><p id="total">Chargement de l’atlas</p><button id="hasard" class="or">Surprenez-moi</button></div>
-<div class="outils" aria-label="Commandes du globe"><button id="plusz" title="Zoomer">+</button><button id="moinsz" title="Dézoomer">−</button><button id="pause" title="Arrêter ou relancer la rotation">❚❚</button><button id="nuit" title="Jour ou nuit">☾</button><button id="monde" title="Revenir au monde">⌂</button></div>
+<div class="outils" aria-label="Commandes du globe"><button id="plusz" title="Zoomer">+</button><button id="moinsz" title="Dézoomer">−</button><button id="pause" title="Arrêter ou relancer la rotation">❚❚</button><button id="nuit" title="Lumière uniforme">☀</button><button id="monde" title="Revenir au monde">⌂</button></div>
 <aside id="panneau" aria-live="polite"><button id="fermer" aria-label="Fermer">×</button><h2 id="ptitre"></h2><p id="pnombre"></p><button id="ptout" class="or">Voir dans le catalogue</button><div id="pliste"></div></aside></section>
-<main id="catalogue" hidden><div id="filtres"><select id="pays" aria-label="Pays"></select><select id="famille" aria-label="Famille"></select><label><input id="photo" type="checkbox"> Avec photo</label><label><input id="son" type="checkbox"> Avec son</label><button id="effacer">Effacer les filtres</button></div><h2 id="titre"></h2><div id="grille" class="grille"></div><button id="plus">Afficher plus</button><p><a href="apropos.html">Méthode et crédits</a></p></main>'''
+<main id="catalogue" hidden><div id="pastilles" role="group" aria-label="Famille d’instruments"></div><div id="filtres"><select id="pays" aria-label="Pays"></select><select id="famille" aria-label="Famille" hidden></select><select id="tri" aria-label="Trier"><option value="">Photos d’abord</option><option value="az">De A à Z</option><option value="za">De Z à A</option></select><label><input id="photo" type="checkbox"> Avec photo</label><label><input id="son" type="checkbox"> Avec son</label><button id="effacer">Effacer les filtres</button></div><h2 id="titre"></h2><div id="grille" class="grille"></div><button id="plus">Afficher plus</button><p><a href="apropos.html">Méthode et crédits</a></p></main><button id="haut" aria-label="Revenir en haut">↑</button>'''
 libs=''.join(f'<script src="https://cdn.jsdelivr.net/npm/{x}"></script>' for x in('d3@7.9.0/dist/d3.min.js','topojson-client@3.1.0/dist/topojson-client.min.js','globe.gl@2.32.0/dist/globe.gl.min.js'))
-(S/'index.html').write_text(page(TITRE,accueil,'',libs+'<script src="app.js"></script>','accueil'))
+(S/'index.html').write_text(page(TITRE,accueil,'',libs+'<script src="terre.js"></script><script src="app.js"></script>','accueil'))
 (S/'apropos.html').write_text(page('Méthode et crédits',nav('')+'<main class="fiche"><h1>Méthode et crédits</h1><p>Les fiches importées proviennent de Wikidata, Wikipédia et Wikimedia Commons. Elles ne sont pas relues une par une.</p><p>Un filtre écarte le matériel électronique, les modèles de marque et les instruments courants. Il reste imparfait.</p><p>Chaque image et chaque son affiche son auteur et sa licence sur sa fiche. Globe : globe.gl, textures de la NASA distribuées avec three-globe. Frontières : Natural Earth, via world-atlas.</p></main>',''))
-for x in('style.css','app.js','fiche.js'):shutil.copy(x,S)
+for x in('style.css','app.js','fiche.js','terre.js'):shutil.copy(x,S)
 for p in S.glob('instruments/*/index.html'):
     s=p.read_text().replace('<main class="fiche">','<div id="avance"></div><main class="fiche">');p.write_text(s)
 print(len(index),'fiches |',ecartes,'intrus écartés')

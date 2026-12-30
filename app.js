@@ -4,7 +4,7 @@ const el=(t,o={},...enfants)=>{const e=Object.assign(document.createElement(t),o
 const CDN='https://cdn.jsdelivr.net/npm/',IMG=CDN+'three-globe@2.31.0/example/img/';
 const FAMILLES={'Cordes':/corde|luth|cithare|harpe|lyre|vièle|string|lute|zither|harp|fiddle|chordophone/i,'Vents':/vent|flûte|cornemuse|cor\b|cors|trompe|anche|hautbois|flute|bagpipe|horn|trumpet|reed|oboe|pipe|clarinet|bois|cuivre|aérophone/i,
  'Percussions':/percussion|tambour|idiophone|membranophone|drum|cloche|gong|rattle|bell|hochet|lamellophone|guimbarde/i,'Claviers':/clavier|keyboard|orgue|organ|piano|clavi/i};
-let tout=[],limite=48,globe,formes=[],points=[],survol,choisi='',comptes,noms,precedent,resultats=[],nuit=false,tourne=!calme;
+let apercus=new Map(),basculer,tout=[],limite=48,globe,formes=[],points=[],survol,choisi='',comptes,noms,precedent,resultats=[],nuit=false,tourne=!calme;
 
 function image(f){if(!f.i)return el('span',{className:'sansimg',textContent:f.n[0]});
  const i=el('img',{src:f.i,alt:'',loading:'lazy'});
@@ -17,7 +17,7 @@ const photosDabord=(a,b)=>!!b.i-!!a.i||a.n.localeCompare(b.n,'fr');
 
 /* Catalogue */
 function montrer(){const c=$('pays').value,fam=FAMILLES[$('famille').value],q=sans($('q').value.trim());
- const l=resultats=tout.filter(f=>(!c||f.c.includes(c))&&(!fam||fam.test(f.t))&&(!$('son').checked||f.a)&&(!$('photo').checked||f.i)&&(!q||f.cherche.includes(q))).sort(photosDabord);
+ const l=resultats=tout.filter(f=>(!c||f.c.includes(c))&&(!fam||fam.test(f.t))&&(!$('son').checked||f.a)&&(!$('photo').checked||f.i)&&(!q||f.cherche.includes(q))).sort($('tri').value==='az'?(a,b)=>a.n.localeCompare(b.n,'fr'):$('tri').value==='za'?(a,b)=>b.n.localeCompare(a.n,'fr'):photosDabord);
  $('titre').textContent=`${l.length} instrument${l.length>1?'s':''}${c?' : '+noms.get(c):''}`;
  $('grille').replaceChildren(...l.slice(0,limite).map(carte));
  if(!l.length)$('grille').textContent='Aucune fiche pour ces critères. Essayez d’effacer les filtres.';
@@ -63,13 +63,14 @@ async function monde(){
  points=topojson.feature(fin,fin.objects.countries).features.filter(f=>comptes.has(f.id)).map(f=>{
   const g=f.geometry.type==='MultiPolygon'?f.geometry.coordinates.map(c=>({type:'Polygon',coordinates:c})).sort((a,b)=>d3.geoArea(b)-d3.geoArea(a))[0]:f;
   const [lng,lat]=d3.geoCentroid(g);return{id:f.id,lng,lat,n:comptes.get(f.id)}});
- const boite=$('globe'),bulle=id=>`<div class="bulle"><strong>${noms.get(id)}</strong><br>${comptes.get(id)} instrument${comptes.get(id)>1?'s':''}</div>`;
+ const boite=$('globe'),bulle=id=>`<div class="bulle"><strong>${noms.get(id)}</strong><br>${comptes.get(id)} instrument${comptes.get(id)>1?'s':''}<span class="apercu">${(apercus.get(id)||apercus.set(id,tout.filter(f=>f.i&&f.c.includes(id)).slice(0,3).map(f=>`<img src="${encodeURI(decodeURI(f.i))}" alt="">`).join('')).get(id))}</span></div>`;
  globe=Globe()(boite).globeImageUrl(IMG+'earth-blue-marble.jpg').bumpImageUrl(IMG+'earth-topology.png').backgroundImageUrl(IMG+'night-sky.png')
   .atmosphereColor('#79b8ff').atmosphereAltitude(.24)
   .polygonsData(formes).polygonCapCurvatureResolution(8).polygonSideColor(()=>'rgba(255,170,60,.18)').polygonStrokeColor(()=>'rgba(255,255,255,.28)').polygonsTransitionDuration(duree(450))
   .polygonLabel(d=>comptes.has(d.id)?bulle(d.id):'')
   .onPolygonHover(d=>{survol=d;boite.style.cursor=d&&comptes.has(d.id)?'pointer':'grab';peindre()}).onPolygonClick(d=>choisir(d.id))
   .pointsData(points).pointAltitude(d=>.02+Math.log10(d.n+1)*.09).pointRadius(.38).pointColor(()=>'#ffd37a').pointsTransitionDuration(duree(2200)).pointLabel(d=>bulle(d.id)).onPointClick(d=>choisir(d.id))
+  .onGlobeReady(()=>setTimeout(()=>{basculer=habillerTerre(globe,IMG,calme)},400))
   .ringColor(()=>t=>`rgba(255,210,120,${1-t})`).ringMaxRadius(9).ringPropagationSpeed(5).ringRepeatPeriod(600)
   .arcColor(()=>['#7fe0ff','#ffd37a']).arcStroke(.6).arcDashLength(.5).arcDashGap(1).arcDashInitialGap(1).arcDashAnimateTime(duree(1600));
  globe.renderer().setPixelRatio(Math.min(devicePixelRatio,1.5));
@@ -117,8 +118,12 @@ d3.json('index.json').then(async l=>{
  $('famille').append(new Option('Toutes les familles',''),...Object.keys(FAMILLES).map(n=>new Option(n)));
  $('q').oninput=suggerer;$('q').onkeydown=e=>{if(e.key==='Enter')$('suggestions').firstElementChild?.click();if(e.key==='Escape')$('suggestions').hidden=true};
  addEventListener('click',e=>{if(!e.target.closest('.recherche'))$('suggestions').hidden=true});
- for(const id of['pays','famille','son','photo'])$(id).onchange=()=>{limite=48;choisi=$('pays').value;montrer()};
- $('effacer').onclick=()=>{$('pays').value=$('famille').value=$('q').value='';$('son').checked=$('photo').checked=false;limite=48;montrer();fermer();history.replaceState(null,'','#catalogue')};
+ $('pastilles').append(...['',...Object.keys(FAMILLES)].map(n=>el('button',{textContent:n||'Tout',ariaPressed:!n,onclick:e=>{$('famille').value=n;for(const b of $('pastilles').children)b.ariaPressed=b===e.target;limite=48;montrer()}},el('small',{textContent:n?tout.filter(f=>FAMILLES[n].test(f.t)).length:tout.length}))));
+ addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}});
+ addEventListener('scroll',()=>$('haut').classList.toggle('la',scrollY>600),{passive:true});$('haut').onclick=()=>scrollTo({top:0,behavior:calme?'auto':'smooth'});
+ addEventListener('pointerdown',e=>{const i=e.target.closest('a.carte')?.querySelector('img');document.querySelectorAll('.carte img').forEach(x=>x.style.viewTransitionName='');if(i)i.style.viewTransitionName='photo'});
+ for(const id of['pays','famille','son','photo','tri'])$(id).onchange=()=>{limite=48;choisi=$('pays').value;montrer()};
+ $('effacer').onclick=()=>{$('pays').value=$('famille').value=$('q').value='';$('tri').value='';[...$('pastilles').children].forEach((b,k)=>b.ariaPressed=!k);$('son').checked=$('photo').checked=false;limite=48;montrer();fermer();history.replaceState(null,'','#catalogue')};
  $('plus').onclick=()=>{limite+=48;ajouter()};
  $('vueCatalogue').onclick=()=>vue(true);$('vueGlobe').onclick=()=>choisi?choisir(choisi):vue(false);
  $('ptout').onclick=()=>{$('pays').value=choisi;vue(true);scrollTo(0,0)};
@@ -127,7 +132,7 @@ d3.json('index.json').then(async l=>{
  const zoom=k=>globe?.pointOfView({altitude:Math.max(.4,Math.min(4,globe.pointOfView().altitude*k))},duree(500));
  $('plusz').onclick=()=>zoom(.7);$('moinsz').onclick=()=>zoom(1.4);
  $('pause').onclick=()=>{tourne=!tourne;$('pause').textContent=tourne?'❚❚':'▶';if(globe)globe.controls().autoRotate=tourne};
- $('nuit').onclick=()=>{nuit=!nuit;$('nuit').textContent=nuit?'☀':'☾';globe?.globeImageUrl(IMG+(nuit?'earth-night.jpg':'earth-blue-marble.jpg'))};
+ $('nuit').onclick=()=>{if(!basculer)return;const reel=basculer();$('nuit').textContent=reel?'☀':'☾';$('nuit').title=reel?'Lumière uniforme':'Lumière réelle du moment'};
  $('hasard').onclick=()=>{const ids=[...comptes.keys()].filter(c=>c!=='000'&&centre(c));choisir((ids.length?ids:[...comptes.keys()])[Math.floor(Math.random()*(ids.length||comptes.size))])};
  const demande=new URLSearchParams(location.search).get('pays'),catalogue=location.hash==='#catalogue';
  if(catalogue)vue(true);

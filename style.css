@@ -62,6 +62,17 @@ dialog{border:0;padding:0;background:none;cursor:zoom-out}dialog img{max-width:9
 @keyframes tourne{to{rotate:360deg}}@keyframes scintille{from{opacity:.25}to{opacity:.8}}@keyframes arrive{from{opacity:0;scale:.96;filter:blur(8px)}}
 @keyframes onde{to{scale:5;opacity:0}}@keyframes flotte{50%{translate:0 -10px}}@keyframes travelling{from{transform:scale(1)}to{transform:scale(1.12)}}
 @keyframes minuteur{from{scale:0 1}}@keyframes defile{to{translate:-50%}}@keyframes brille{to{background-position:-200% 0}}
+#pastilles{display:flex;gap:.6rem;overflow-x:auto;padding:.3rem .1rem 1.1rem;scrollbar-width:none}#pastilles button{flex:none;display:flex;gap:.5rem;align-items:baseline}#pastilles button[aria-pressed=true]{background:var(--or);color:#141a26;border-color:var(--or)}
+.apercu{display:flex;gap:4px;margin-top:.4rem}.apercu:empty{display:none}.apercu img{width:64px;height:48px;object-fit:cover;border-radius:6px;animation:entree .4s var(--ease)}
+#haut{position:fixed;right:1.4rem;bottom:1.4rem;width:3rem;height:3rem;padding:0;z-index:15;opacity:0;visibility:hidden;translate:0 20px;transition:opacity .3s,translate .3s var(--ease),visibility .3s}#haut.la{opacity:1;visibility:visible;translate:0}
+.fond{position:fixed;inset:-60px;z-index:-1;background-size:cover;background-position:center;filter:blur(60px) saturate(1.3);opacity:.22;animation:derive 22s ease-in-out infinite alternate}
+.fleche{position:fixed;top:55%;z-index:10;display:flex;align-items:center;gap:.6rem;padding:.7rem .9rem;background:var(--verre);border:1px solid var(--trait);backdrop-filter:blur(10px);color:var(--encre);text-decoration:none;transition:background .25s,padding .3s var(--ease)}
+.fleche b{color:var(--or)}.fleche span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .4s var(--ease)}.fleche:hover span,.fleche:focus-visible span{max-width:14rem}.fleche.prec{left:0;border-radius:0 999px 999px 0}.fleche.suiv{right:0;flex-direction:row-reverse;border-radius:999px 0 0 999px}
+.zoom img{view-transition-name:photo}::view-transition-group(*){animation-duration:.55s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(root){animation:.3s ease both sortie}::view-transition-new(root){animation:.55s var(--ease) both montee}
+.fiche li{transition:translate .25s var(--ease)}.fiche li:hover{translate:6px}
+@keyframes derive{to{transform:scale(1.15) translate(3%,-3%)}}@keyframes sortie{to{opacity:0;scale:.98}}@keyframes montee{from{opacity:0;translate:0 24px}}
+@media(max-width:800px){.fleche{top:auto;bottom:.8rem}.fleche span{display:none}}
 @media(max-width:1100px){#vedette,#ruban{display:none}}
 @media(max-width:800px){.accueil{--haut:10rem}.barre{justify-content:center}#panneau{top:auto;left:.5rem;right:.5rem;bottom:.5rem;width:auto;height:58%;transform:translateY(110%)}.outils{top:.6rem;bottom:auto;right:.6rem}#intro{bottom:2vh}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveler{opacity:1;transform:none}}

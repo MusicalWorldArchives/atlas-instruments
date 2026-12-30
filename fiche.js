@@ -7,3 +7,4 @@ if(b){b.onclick=()=>{d.firstElementChild.src=b.firstElementChild.src;d.showModal
 document.querySelectorAll('.carte img').forEach(i=>i.onerror=()=>i.replaceWith(Object.assign(document.createElement('span'),{className:'sansimg',textContent:'♪'})));
 const barre=document.getElementById('avance');
 if(barre){const maj=()=>barre.style.scale=`${scrollY/Math.max(1,document.body.scrollHeight-innerHeight)} 1`;addEventListener('scroll',maj,{passive:true});maj()}
+addEventListener('keydown',e=>{if(d?.open)return;const a=document.querySelector(e.key==='ArrowLeft'?'.fleche.prec':e.key==='ArrowRight'?'.fleche.suiv':null);if(a)location.href=a.href});
