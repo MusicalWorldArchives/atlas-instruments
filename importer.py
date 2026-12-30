@@ -8,20 +8,30 @@ LANGUES=['fr','en','es','de','it','pt','ca','nl','ru','uk','pl','sv','no','tr','
 LIBELLES=','.join(['fr','en','mul']+LANGUES[2:])
 CONNUS=r"\b(violon|violin|alto|viola|violoncelle|cello|contrebasse|double bass|piano|fl[uû]te traversi[eè]re|piccolo|hautbois|oboe|clarinet\w*|basson|bassoon|cor d'harmonie|french horn|trompette|trumpet|trombone|tuba|timbales?|timpani|harpe de concert|pedal harp|orgue|organ|guitare|guitar|batterie|drum kit|saxophone|synth\w*|accord[eé]on|accordion|harmonica|ukul[eé]l[eé]|banjo|xylophone|triangle|cymbales?)\b"
 
-def get(url,params):
+def get(url,params,essais=6):
     req=urllib.request.Request(url,data=urllib.parse.urlencode(params).encode(),headers={'User-Agent':UA})
-    for essai in range(6):
+    for essai in range(essais):
         try:
             with urllib.request.urlopen(req,timeout=90) as r:
                 time.sleep(1);return json.load(r)
         except Exception as e:
-            print('nouvel essai :',e);time.sleep(15*(essai+1))
+            print('nouvel essai :',e)
+            if essai<essais-1:time.sleep(10*(essai+1))
     raise RuntimeError('Service Wikimedia indisponible, relancez plus tard.')
-def sparql(q):return [{k:v['value'] for k,v in b.items()} for b in get('https://query.wikidata.org/sparql',{'query':q,'format':'json'})['results']['bindings']]
+def sparql(q):return [{k:v['value'] for k,v in b.items()} for b in get('https://query.wikidata.org/sparql',{'query':q,'format':'json'},3)['results']['bindings']]
 def lots(l,n):
     for i in range(0,len(l),n):yield l[i:i+n]
 def slug(s):return re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFKD',s).encode('ascii','ignore').decode().lower()).strip('-')
 def valeurs(ids):return 'VALUES ?i {'+' '.join('wd:'+i for i in ids)+'}'
+def par_lots(ids,n,requete):
+    """Si le serveur refuse un lot (trop lourd), on le coupe en deux au lieu d'abandonner le pays."""
+    res=[]
+    for lot in lots(ids,n):
+        try:res+=sparql(requete(lot))
+        except RuntimeError:
+            if len(lot)==1:print('élément ignoré :',lot[0]);continue
+            res+=par_lots(lot,(len(lot)+1)//2,requete)
+    return res
 
 def pays():
     """Trois temps, en petites requêtes : les instruments, puis leurs pays par lots."""
@@ -57,15 +67,15 @@ def medias(noms):
     return res
 
 def traiter(p):
-    rows=[]
-    for lot in lots(sorted(p['ids']),100):
-        rows+=sparql('''SELECT ?i ?iLabel ?iDescription ?img ?son ?typeLabel ?peupleLabel WHERE{ %s
+    rows=par_lots(sorted(p['ids']),80,lambda lot:'''SELECT ?i ?iLabel ?iDescription ?img ?son ?typeLabel ?peupleLabel WHERE{ %s
  OPTIONAL{?i wdt:P18 ?img} OPTIONAL{?i wdt:P51 ?son} OPTIONAL{?i wdt:P279 ?type} OPTIONAL{?i wdt:P2341 ?peuple}
  SERVICE wikibase:label{bd:serviceParam wikibase:language "%s". ?i rdfs:label ?iLabel; schema:description ?iDescription. ?type rdfs:label ?typeLabel. ?peuple rdfs:label ?peupleLabel.}}'''%(valeurs(lot),LIBELLES))
     articles={}
-    for lot in lots(sorted(p['ids']),200):
-        for r in sparql('SELECT ?i ?a ?lg WHERE{'+valeurs(lot)+' ?a schema:about ?i; schema:inLanguage ?lg; schema:isPartOf ?w. ?w wikibase:wikiGroup "wikipedia".}'):
-            if r['lg'] in LANGUES:articles.setdefault(r['i'].rsplit('/',1)[1],{})[r['lg']]=r['a']
+    for r in par_lots(sorted(p['ids']),150,lambda lot:'SELECT ?i ?a WHERE{'+valeurs(lot)+' ?a schema:about ?i.}'):
+        m=re.match(r'https://([a-z-]+)\.wikipedia\.org/',r['a'])
+        if not m:continue
+        lg={'nb':'no'}.get(m[1],m[1])
+        if lg in LANGUES:articles.setdefault(r['i'].rsplit('/',1)[1],{})[lg]=r['a']
     fiches={}
     for r in rows:
         k=r['i'].rsplit('/',1)[1]
@@ -111,7 +121,7 @@ if __name__=='__main__':
     debut=time.time()
     for p in sorted(pays(),key=lambda p:p['pLabel']):
         if p['iso'] in suivi['traites']:continue
-        if time.time()-debut>int(os.getenv('DUREE_MAX','3000')):print('Pause : relancez pour continuer.');break
+        if time.time()-debut>int(os.getenv('DUREE_MAX','9000')):print('Pause : relancez pour continuer.');break
         try:fiches=traiter(p)
         except Exception as e:print(p['pLabel'],'à reprendre :',e);continue
         (D/f"{p['iso']}.json").write_text(json.dumps(fiches,ensure_ascii=False))
