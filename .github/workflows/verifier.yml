@@ -1,0 +1,15 @@
+name: Contrôle des sons
+on:
+  push: {branches: [collecte], paths: ['verifier.py', '.github/workflows/verifier.yml']}
+permissions: {contents: write}
+concurrency: {group: verifier, cancel-in-progress: true}
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name atlas-bot
+          git config user.email atlas-bot@users.noreply.github.com
+      - run: python3 -u verifier.py
