@@ -1,0 +1,14 @@
+name: Collecte (instruments et sons)
+on:
+  push: {branches: [collecte], paths: ['collecte.py', '.github/workflows/collecte.yml']}
+permissions: {contents: write}
+concurrency: {group: collecte, cancel-in-progress: true}
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name atlas-bot
+          git config user.email atlas-bot@users.noreply.github.com
+      - run: python3 -u collecte.py
