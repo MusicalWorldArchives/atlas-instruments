@@ -5,7 +5,8 @@ puis une analyse du son lui-même par le modèle YAMNet (voix, chant, percussion
 import json,glob,re,subprocess,time,collections,urllib.request,urllib.error,pathlib,sys,tempfile,os
 from collecte import commit,ecrire,D,UA
 from verifier import norm,nomme,entites,noms_de,GENERIQUES
-MULTI=re.compile(r'accompan|accompagn|ensemble|orchest|\bband\b|duet|\bduo\b|\btrio\b|quartet|quintet|choir|chorus|ch[oœ]ur|\bvoice|\bvocal|\bsing(s|er|ing)\b|\bchant[eé]|festival|ceremony|c[ée]r[ée]monie|procession|parade|concert\b|gamelan|with (a |the )?(drum|percussion|guitar|piano)',re.I)
+MULTI=re.compile(r'accompan|accompagn|ensemble|orchest|\bband\b|duet|\bduo\b|\btrio\b|quartet|quintet|festival|ceremony|c[ée]r[ée]monie|procession|parade|concert\b|gamelan|with (a |the )?(drum|percussion|guitar|piano)',re.I)
+CHANT=re.compile(r'choir|chorus|ch[oœ]ur|\bvoice|\bvocal|\bsing(s|er|ing)\b|\bchant[eé]',re.I)
 SEUL=re.compile(r'\bsolo\b|\balone\b|unaccompanied|\bseule?\b|sample|\bscale\b|gamme|single (note|stroke|hit)|\btone\b|tuning|accordage|demonstration|d[eé]monstration|tonleiter',re.I)
 VOIX={'Speech','Child speech, kid speaking','Conversation','Narration, monologue','Singing','Choir','Yodeling','Chant','Mantra','Male singing','Female singing','Child singing','Rapping','Humming','Crowd','Applause','Cheering'}
 BATTERIE={'Drum','Drum kit','Snare drum','Bass drum','Drum machine','Cymbal','Hi-hat','Tambourine','Tabla','Drum roll','Rimshot'}
@@ -100,20 +101,27 @@ def main():
             if not w:bilan['illisible']+=1;continue
             pb,(a,b)=analyser(w,fiches.get(q,{}))
             duree=w[-1][0]+.975
-            x={k:s[k] for k in s if k!='desc'}
-            if not meta and not pb:
-                x['ecoute']='Instrument seul, indiqué par la source' if SEUL.search(texte) else 'Instrument seul d’après l’analyse automatique';x['rang']=0 if SEUL.search(texte) else 1
-            elif not meta and b-a>=6:
-                x['ecoute']='Passage où l’instrument est seul, d’après l’analyse automatique';x['rang']=2;x['debut']=round(a,1);x['fin']=round(b,1)
+            x={k:s[k] for k in s if k not in('desc','nomme_titre')}
+            chante=bool(CHANT.search(texte))
+            avant=s.get('nomme_titre') or bool(SEUL.search(texte))  # le fichier porte sur cet instrument
+            if not meta and not pb and not chante:
+                x['rang']=0 if SEUL.search(texte) else 1
+                x['ecoute']='Instrument seul, indiqué par la source' if x['rang']==0 else 'Instrument seul d’après l’analyse automatique'
+            elif not meta and not chante and b-a>=6:
+                x['rang']=2;x['ecoute']='Passage où l’instrument est seul, d’après l’analyse automatique';x['debut']=round(a,1);x['fin']=round(b,1)
+            elif not meta and set(pb)<={'voix'}:
+                x['rang']=3;x['ecoute']='L’instrument avec des voix'
+            elif avant:
+                x['rang']=4;x['ecoute']='L’instrument mis en avant, avec d’autres sons'
             else:
-                x['ecoute']='Avec d’autres sons';x['rang']=3;x['defauts']=meta+pb
+                x['rang']=5;x['ecoute']='Joué avec d’autres instruments'
             x['duree']=x.get('duree') or round(duree);out.append(x)
         if out:
             out.sort(key=lambda x:x['rang'])
-            # dès qu'un enregistrement seul existe, les autres sont supprimés
-            seuls=[x for x in out if x['rang']<3]
-            res[q]=seuls[:4] if seuls else out[:1]
-            bilan['instruments avec son seul' if seuls else 'instruments avec son accompagné uniquement']+=1
+            meilleur=out[0]['rang']
+            # seul d'abord ; sinon avec voix ou mis en avant ; en dernier recours un seul enregistrement d'ensemble
+            res[q]=[x for x in out if x['rang']<=2][:4] if meilleur<=2 else [x for x in out if x['rang']<=4][:3] if meilleur<=4 else out[:1]
+            bilan['seul' if meilleur<=2 else 'avec voix ou mis en avant' if meilleur<=4 else 'en ensemble seulement']+=1
         if n%50==0:print('écouté',n,'/',len(S),dict(bilan),flush=True);ecrire('sons_ecoutes.json',res)
     ecrire('sons_ecoutes.json',res);ecrire('bilan_ecoute.json',dict(bilan));commit('Écoute automatique terminée')
     print(dict(bilan))

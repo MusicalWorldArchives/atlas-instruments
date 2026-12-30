@@ -157,7 +157,7 @@ def main():
         l.sort(key=lambda s:(not s['p51'],not s['nomme_titre'],not 3<=s['duree']<=300))
         out=[]
         for s in l[:5]:
-            out.append({k:s[k] for k in('titre','url','page','credit','licence','duree','preuve')}|{'mp3':mp3(s['url'])})
+            out.append({k:s[k] for k in('titre','url','page','credit','licence','duree','preuve','desc','nomme_titre')}|{'mp3':mp3(s['url'])})
         if out:res[q]=out
     ecrire('sons_verifies.json',res)
     ecrire('bilan_sons.json',{'instruments_avec_son':len(res),'sons':sum(map(len,res.values())),'refus':dict(refus),'non_instruments':len(exclus)})
