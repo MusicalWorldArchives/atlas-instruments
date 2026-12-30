@@ -1,0 +1,24 @@
+name: Écoute automatique
+on:
+  push: {branches: [collecte], paths: ['ecoute.py', '.github/workflows/ecoute.yml']}
+permissions: {contents: write}
+concurrency: {group: ecoute, cancel-in-progress: true}
+jobs:
+  ecoute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libegl1 libgles2 >/dev/null
+          pip install -q mediapipe==0.10.21
+          curl -sSfL -o /tmp/yamnet.tflite https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite
+          git config user.name atlas-bot
+          git config user.email atlas-bot@users.noreply.github.com
+      # essai du modèle avant la longue attente
+      - run: |
+          ffmpeg -v error -f lavfi -i "sine=frequency=440:duration=3" /tmp/essai.wav
+          python3 -c "import ecoute; r=ecoute.classifieur()('/tmp/essai.wav'); print(len(r), sorted(r[0][1], key=r[0][1].get)[-3:])"
+      - run: python3 -u ecoute.py
