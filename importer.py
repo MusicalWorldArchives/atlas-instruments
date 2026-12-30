@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Importe les instruments peu connus, pays par pays. Reprend là où il s'est arrêté."""
 import json,os,re,sys,time,unicodedata,urllib.parse,urllib.request,pathlib,html
-UA='AtlasInstruments/2.0 (https://github.com/%s)'%os.getenv('GITHUB_REPOSITORY','atlas-local')
+UA='AtlasInstruments/3.0 (https://github.com/%s)'%os.getenv('GITHUB_REPOSITORY','atlas-local')
 SEUIL=int(os.getenv('SEUIL','45'))  # nombre maximal de Wikipédias : au-delà, instrument jugé connu
 D=pathlib.Path('data/wikidata')
+LANGUES=['fr','en','es','de','it','pt','ca','nl','ru','uk','pl','sv','no','tr','id','ms','vi','zh','ja','ko','ar','fa','hi','bn','ta']
+LIBELLES=','.join(['fr','en','mul']+LANGUES[2:])
 CONNUS=r"\b(violon|violin|alto|viola|violoncelle|cello|contrebasse|double bass|piano|fl[uû]te traversi[eè]re|piccolo|hautbois|oboe|clarinet\w*|basson|bassoon|cor d'harmonie|french horn|trompette|trumpet|trombone|tuba|timbales?|timpani|harpe de concert|pedal harp|orgue|organ|guitare|guitar|batterie|drum kit|saxophone|synth\w*|accord[eé]on|accordion|harmonica|ukul[eé]l[eé]|banjo|xylophone|triangle|cymbales?)\b"
 
 def get(url,params):
@@ -27,13 +29,13 @@ def pays():
     print(len(ids),'types d’instruments dans Wikidata')
     res={}
     for lot in lots(ids,250):
-        for r in sparql('SELECT ?i ?p ?iso ?pLabel WHERE{'+valeurs(lot)+' ?i wikibase:sitelinks ?n. FILTER(?n>0 && ?n<=%d) ?i wdt:P495|wdt:P17|wdt:P2341 ?x. ?x wdt:P17? ?p. ?p wdt:P299 ?iso. SERVICE wikibase:label{bd:serviceParam wikibase:language "fr,en". ?p rdfs:label ?pLabel.}}'%SEUIL):
+        for r in sparql('SELECT ?i ?p ?iso ?pLabel WHERE{'+valeurs(lot)+' ?i wikibase:sitelinks ?n. FILTER(?n<=%d) ?i wdt:P495|wdt:P17|wdt:P2341 ?x. ?x wdt:P17? ?p. ?p wdt:P299 ?iso. SERVICE wikibase:label{bd:serviceParam wikibase:language "fr,en". ?p rdfs:label ?pLabel.}}'%SEUIL):
             p=res.setdefault(r['iso'],{'iso':r['iso'],'pLabel':r.get('pLabel',r['iso']),'ids':set()})
             p['ids'].add(r['i'].rsplit('/',1)[1])
     places=set().union(*[p['ids'] for p in res.values()]) if res else set()
     autres=set()
     for lot in lots([i for i in ids if i not in places],300):
-        autres|={r['i'].rsplit('/',1)[1] for r in sparql('SELECT ?i WHERE{'+valeurs(lot)+' ?i wikibase:sitelinks ?n. FILTER(?n>0 && ?n<=%d) FILTER EXISTS{?a schema:about ?i; schema:isPartOf ?w. VALUES ?w {<https://fr.wikipedia.org/> <https://en.wikipedia.org/>}}}'%SEUIL)}
+        autres|={r['i'].rsplit('/',1)[1] for r in sparql('SELECT ?i WHERE{'+valeurs(lot)+' ?i wikibase:sitelinks ?n. FILTER(?n<=%d) FILTER(?n>0 || EXISTS{?i wdt:P18 ?x})}'%SEUIL)}
     res['000']={'iso':'000','pLabel':'Pays non précisé','ids':autres}
     return list(res.values())
 
@@ -57,19 +59,22 @@ def medias(noms):
 def traiter(p):
     rows=[]
     for lot in lots(sorted(p['ids']),100):
-        rows+=sparql('''SELECT ?i ?iLabel ?iDescription ?img ?son ?fr ?en ?typeLabel ?peupleLabel WHERE{ %s
+        rows+=sparql('''SELECT ?i ?iLabel ?iDescription ?img ?son ?typeLabel ?peupleLabel WHERE{ %s
  OPTIONAL{?i wdt:P18 ?img} OPTIONAL{?i wdt:P51 ?son} OPTIONAL{?i wdt:P279 ?type} OPTIONAL{?i wdt:P2341 ?peuple}
- OPTIONAL{?fr schema:about ?i; schema:isPartOf <https://fr.wikipedia.org/>} OPTIONAL{?en schema:about ?i; schema:isPartOf <https://en.wikipedia.org/>}
- SERVICE wikibase:label{bd:serviceParam wikibase:language "fr,en". ?i rdfs:label ?iLabel; schema:description ?iDescription. ?type rdfs:label ?typeLabel. ?peuple rdfs:label ?peupleLabel.}}'''%valeurs(lot))
+ SERVICE wikibase:label{bd:serviceParam wikibase:language "%s". ?i rdfs:label ?iLabel; schema:description ?iDescription. ?type rdfs:label ?typeLabel. ?peuple rdfs:label ?peupleLabel.}}'''%(valeurs(lot),LIBELLES))
+    articles={}
+    for lot in lots(sorted(p['ids']),200):
+        for r in sparql('SELECT ?i ?a ?lg WHERE{'+valeurs(lot)+' ?a schema:about ?i; schema:inLanguage ?lg; schema:isPartOf ?w. ?w wikibase:wikiGroup "wikipedia".}'):
+            if r['lg'] in LANGUES:articles.setdefault(r['i'].rsplit('/',1)[1],{})[r['lg']]=r['a']
     fiches={}
     for r in rows:
         k=r['i'].rsplit('/',1)[1]
-        f=fiches.setdefault(k,{'qid':k,'nom':r['iLabel'],'desc':r.get('iDescription',''),'types':set(),'peuples':set(),'fr':r.get('fr'),'en':r.get('en'),'img':None,'son':None})
+        f=fiches.setdefault(k,{'qid':k,'nom':r['iLabel'],'desc':r.get('iDescription',''),'types':set(),'peuples':set(),'art':sorted(articles.get(k,{}).items(),key=lambda x:LANGUES.index(x[0])),'img':None,'son':None})
         for cle,col in(('img','img'),('son','son')):
             if r.get(col):f[cle]=urllib.parse.unquote(r[col].rsplit('/',1)[1])
         if r.get('typeLabel'):f['types'].add(r['typeLabel'])
         if r.get('peupleLabel'):f['peuples'].add(r['peupleLabel'])
-    garde=[f for f in fiches.values() if (f['fr'] or f['en']) and not re.fullmatch(r'Q\d+',f['nom']) and not re.search(CONNUS,f['nom'],re.I)
+    garde=[f for f in fiches.values() if (f['art'] or f['img']) and not re.fullmatch(r'Q\d+',f['nom']) and not re.search(CONNUS,f['nom'],re.I)
            and not any(re.search(r'guitare [eé]lectrique|electric guitar|synth|piano',t,re.I) for t in f['types'])]
     titre=lambda u:urllib.parse.unquote(u.rsplit('/wiki/',1)[1]).replace('_',' ')
     def wiki(lang,titres,extra):
@@ -79,18 +84,20 @@ def traiter(p):
             res.update({x['title']:x for x in r['pages'].values()})
         return res
     textes={}
-    for lang in('fr','en'):
-        pages=wiki(lang,[titre(f[lang]) for f in garde if f[lang]],{'prop':'extracts|pageimages','exintro':1,'explaintext':1,'exlimit':20,'piprop':'name','pilimit':20})
-        for f in garde:
-            if not f[lang]:continue
-            x=pages.get(titre(f[lang]),{})
-            if x.get('extract') and f['qid'] not in textes:textes[f['qid']]=(lang,x['extract'])
+    premiers={}
+    for f in garde:
+        if f['art']:premiers.setdefault(f['art'][0][0],[]).append(f)
+    for lang,groupe in premiers.items():
+        pages=wiki(lang,[titre(f['art'][0][1]) for f in groupe],{'prop':'extracts|pageimages','exintro':1,'explaintext':1,'exlimit':20,'piprop':'name','pilimit':20})
+        for f in groupe:
+            x=pages.get(titre(f['art'][0][1]),{})
+            if x.get('extract'):textes[f['qid']]=(lang,x['extract'])
             f['img']=f['img'] or x.get('pageimage')
     lib=medias({f[c] for f in garde for c in('img','son') if f[c]})
     out=[]
     for f in garde:
         lang,t=textes.get(f['qid'],('',''))
-        src=[['Wikidata','https://www.wikidata.org/wiki/'+f['qid']]]+[[n,f[c]] for n,c in(('Wikipédia en français','fr'),('Wikipédia en anglais','en')) if f[c]]
+        src=[['Wikidata','https://www.wikidata.org/wiki/'+f['qid']]]+[[f'Wikipédia ({l})',u] for l,u in f['art'][:3]]
         out.append({'slug':slug(f['nom'])+'-'+f['qid'].lower(),'nom':f['nom'][:1].upper()+f['nom'][1:],'pays':p['iso'],'region':', '.join(sorted(f['peuples'])),
           'type':', '.join(sorted(f['types'])[:2]),'origine':f['desc'],'histoire':[x for x in t.split('\n') if x.strip()],'extrait':lang,
           'image':lib.get(f['img']),'son':lib.get(f['son']),'sources':src})
@@ -99,9 +106,8 @@ def traiter(p):
 if __name__=='__main__':
     D.mkdir(parents=True,exist_ok=True);S=pathlib.Path('data/suivi.json')
     suivi=json.loads(S.read_text()) if S.exists() else {}
-    if suivi.get('version')!=3:
-        suivi={'version':3,'traites':{},'noms':{}}
-        for f in D.glob('*.json'):f.unlink()
+    if suivi.get('version')!=4:
+        suivi={'version':4,'traites':{},'noms':suivi.get('noms',{})}
     debut=time.time()
     for p in sorted(pays(),key=lambda p:p['pLabel']):
         if p['iso'] in suivi['traites']:continue
