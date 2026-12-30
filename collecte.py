@@ -12,13 +12,13 @@ HORS=re.compile(r'sir[eè]n|alarm|turntable|electronic|électronique|synth|softw
 INSTR=re.compile(r'instrument|drum|tambour|flute|flûte|lute|luth|zither|cithare|lyre|harp|rattle|hochet|bell\b|cloche|gong|horn|trumpet|trompe|fiddle|vièle|oboe|hautbois|bagpipe|cornemuse|xylophone|idiophone|chordophone|aerophone|membranophone|percussion|whistle|sifflet|pipe|reed|anche|cymbal',re.I)
 
 def api(site,**p):
-    p.update(format='json',maxlag=5)
+    p.update(format='json')
     req=urllib.request.Request(f'https://{site}/w/api.php',data=urllib.parse.urlencode(p).encode(),headers={'User-Agent':UA})
     for essai in range(6):
         try:
             with urllib.request.urlopen(req,timeout=90) as r:
                 j=json.load(r)
-            if j.get('error',{}).get('code')=='maxlag':time.sleep(8);continue
+            if j.get('error',{}).get('code') in('maxlag','ratelimited','readonly'):print('refus',j['error']['code'],flush=True);time.sleep(10*(essai+1));continue
             time.sleep(.25);return j
         except urllib.error.HTTPError as e:
             attente=int(e.headers.get('Retry-After') or 0) or 15*(essai+1);print('HTTP',e.code,site,'attente',attente,flush=True);time.sleep(min(attente,120))
@@ -112,6 +112,24 @@ def chercher_sons(E,etiquette):
         if l:res[q]=l
     return res
 
+def est_un_instrument(E):
+    """Remonte les classes Wikidata : seuls les éléments qui descendent d'« instrument de musique » sont gardés."""
+    parents={q:set(vals(e,'P279')+vals(e,'P31')) for q,e in E.items()}
+    frontiere={p for l in parents.values() for p in l}
+    for niveau in range(9):
+        a_lire=[q for q in frontiere if q not in parents and q!='Q34379']
+        if not a_lire:break
+        for lot in lots(a_lire,50):
+            r=api('www.wikidata.org',action='wbgetentities',ids='|'.join(lot),props='claims').get('entities',{})
+            for q,e in r.items():parents[q]=set(vals(e,'P279'))
+        print('classes, niveau',niveau,len(a_lire),flush=True)
+        frontiere={p for q in a_lire for p in parents.get(q,())}
+    oui={'Q34379'}
+    while True:
+        plus={q for q,l in parents.items() if q not in oui and l&oui}
+        if not plus:return {q for q in E if q in oui}
+        oui|=plus
+
 def parcourir(site,racines,prof,pays_de):
     """Parcourt un arbre de catégories ; rend {qid: (pays, image de l'article)}."""
     vus,file,res=set(),[(r,0,'') for r in racines],{}
@@ -164,7 +182,16 @@ def main():
         with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':UA}),timeout=90) as r:
             for b in json.load(r)['results']['bindings']:trouves.setdefault(b['i']['value'].rsplit('/',1)[1],('',None))
     except Exception as e:print('Hornbostel indisponible',e)
-    nouveaux=[q for q in trouves if q not in connus]
+    # tout ce que Wikidata classe comme instrument, y compris les « exemples de », pas seulement les sous-types
+    for requete in('SELECT DISTINCT ?i WHERE{?i wdt:P31/wdt:P279* wd:Q34379}','SELECT DISTINCT ?i WHERE{?i wdt:P279+ wd:Q34379}'):
+        try:
+            u='https://query.wikidata.org/sparql?'+urllib.parse.urlencode({'query':requete,'format':'json'})
+            with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':UA}),timeout=120) as r:
+                l=json.load(r)['results']['bindings']
+            for b in l:trouves.setdefault(b['i']['value'].rsplit('/',1)[1],('',None))
+            print('Wikidata :',len(l),flush=True)
+        except Exception as e:print('requête Wikidata indisponible',e)
+    nouveaux=[q for q in trouves if q not in connus and re.fullmatch(r'Q\d+',q)]
     print(len(nouveaux),'candidats nouveaux',flush=True)
     E2=entites(nouveaux)
     iso={}
@@ -172,7 +199,8 @@ def main():
         for q,e in api('www.wikidata.org',action='wbgetentities',ids='|'.join(lot),props='claims').get('entities',{}).items():
             c=vals(e,'P299') or [x for y in vals(e,'P17')[:1] for x in []]
             if c:iso[q]=c[0]
-    garde={}
+    garde={};vrais=est_un_instrument(E2);sans_image=collections.Counter()
+    print(len(vrais),'sont des instruments d’après Wikidata',flush=True)
     for q,e in E2.items():
         lab=e.get('labels',{});noms=lambda l:lab.get(l,{}).get('value')
         nom=noms('fr') or noms('mul') or noms('en') or next((v['value'] for v in lab.values()),None)
@@ -182,12 +210,16 @@ def main():
         if re.search(CONNUS,nom,re.I) or HORS.search(nom+' '+desc('en')):continue
         # modèles du commerce et objets uniques (tel orgue, telle cloche) : ce ne sont pas des types d'instruments
         if re.search(r'guitar|piano|synth|\bmodel\b|modèle|series of',desc('en')+' '+desc('fr'),re.I) or any(vals(e,p) for p in('P625','P176','P195','P276')):continue
-        if not (INSTR.search(desc('en')+' '+desc('fr')) or vals(e,'P1762')):continue
+        if q not in vrais and not vals(e,'P1762'):continue
+        if re.search(r'organ stop|jeu d.orgue|drum (machine|computer)|ensemble|orchestr|composition|technique',nom+' '+desc('en')+' '+desc('fr'),re.I):continue
         pays=[iso[v] for p in('P495','P17','P2341') for v in vals(e,p) if v in iso] or ([trouves[q][0]] if trouves[q][0] else ['000'])
         img=(vals(e,'P18') or [trouves[q][1]])[0]
-        if not img:continue
+        if not img and vals(e,'P373'):
+            j=api('commons.wikimedia.org',action='query',list='categorymembers',cmtitle='Category:'+vals(e,'P373')[0],cmtype='file',cmlimit=50)
+            img=next((m['title'][5:] for m in j.get('query',{}).get('categorymembers',[]) if re.search(r'\.(jpe?g|png)$',m['title'],re.I)),None)
+        if not img:sans_image['sans image']+=1;continue
         garde[q]={'nom':nom,'pays':pays[0],'desc':d,'img':img.replace('_',' '),'art':sorted([(l,t) for l,t in art.items() if l in LANGUES],key=lambda x:LANGUES.index(x[0]))}
-    print(len(garde),'instruments retenus avant licences',flush=True)
+    print(len(garde),'instruments retenus avant licences ;',sans_image['sans image'],'écartés faute d’image',flush=True)
     images=libres({f['img'] for f in garde.values()},'image')
     garde={q:f for q,f in garde.items() if f['img'] in images}
     premiers=collections.defaultdict(dict);textes={}
