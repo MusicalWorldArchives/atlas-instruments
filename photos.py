@@ -17,8 +17,10 @@ def api(site,**p):
     for i in range(5):
         b=lire(f'https://{site}/w/api.php',urllib.parse.urlencode(p).encode())
         if b:
-            j=json.loads(b)
-            if j.get('error',{}).get('code')!='maxlag':return j
+            try:j=json.loads(b)
+            except ValueError:
+                print('réponse illisible',site,flush=True);j=None
+            if j is not None and j.get('error',{}).get('code')!='maxlag':return j
         time.sleep(8)
     return {}
 def commit(m):
