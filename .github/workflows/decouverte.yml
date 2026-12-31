@@ -1,0 +1,18 @@
+name: Découvrir des instruments
+on:
+  push:
+    branches: [decouverte]
+    paths: [decouverte.py, .github/workflows/decouverte.yml]
+permissions: {contents: write}
+jobs:
+  decouverte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          git config user.name atlas-bot
+          git config user.email atlas-bot@users.noreply.github.com
+          python3 -u decouverte.py
