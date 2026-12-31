@@ -564,6 +564,7 @@ body.dedans #q{background:color-mix(in srgb,var(--fond,#c9431c) 0%,#fdf0e2)!impo
 }
 #sommaire #index{justify-content:start;padding:0;margin:0}
 @media(max-width:899px){#sommaire #index{gap:0;row-gap:0;margin:0}}
+body.explore #voile{background:#0b0b0dd9!important}
 /* dessins des familles (hairline) : traits à la couleur du texte, pleins à la couleur du fond */
 #famille .dessin{--hairline-plate:var(--bg);--hairline-hi:var(--ink);--hairline-edge:color-mix(in srgb,var(--ink) 82%,var(--bg));--hairline-mid:color-mix(in srgb,var(--ink) 55%,var(--bg));--hairline-lo:color-mix(in srgb,var(--ink) 38%,var(--bg));--hairline-stroke:1.25;width:min(500px,96vw);margin:-52px auto -58px;z-index:0;cursor:pointer}
 /* halo qui suit la souris, d'après « Magic Card » de Magic UI */
@@ -1860,7 +1861,7 @@ const index=el('nav');index.id='index';index.setAttribute('aria-label','Choisir 
 const groupe=(l)=>{const d=el('div');for(const[t,fn]of l)d.append(btn(t,fn));index.append(d)};
 groupe([['Cordes','cordes'],['Vents','vents'],['Percussions','percussions'],['À écouter','ecouter']].map(([n,k])=>[n,()=>famille(k)]));
 groupe([...conts.children].filter(c=>!c.classList.contains('acc')).map(c=>[c.textContent,()=>c.click()]));
-const consigne=el('p',null,matchMedia('(hover:hover)').matches?'Faites tourner la Terre, zoomez avec la molette et cliquez sur un pays.':'Écartez deux doigts pour zoomer, puis touchez un pays.');consigne.id='consigne';
+const consigne=el('p',null,matchMedia('(hover:hover)').matches?'Faites tourner la Terre, zoomez avec la molette et cliquez sur un pays.':'Zoomez à deux doigts, touchez un pays.');consigne.id='consigne';
 $('#q').addEventListener('blur',()=>setTimeout(()=>{if(!$('#q').value)document.body.classList.remove('cherche')},200));
 const vider=()=>{const q=$('#q');if(q.value){q.value='';q.dispatchEvent(new Event('input',{bubbles:true}))}document.body.classList.remove('cherche')};
 addEventListener('pointerdown',e=>{if(!e.target.closest('header,#res'))vider()},{capture:true,passive:true});
