@@ -554,6 +554,18 @@ body.dedans #cursor-ring,body.dedans #glass-card,body.menu #cursor-ring,body.men
  #quai{bottom:calc(16px + env(safe-area-inset-bottom));gap:2px;padding:6px}#quai button{padding:0 14px}#quai .hero-btn{padding:0 18px}#quai button:not(.hero-btn) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#quai svg{width:21px;height:21px}
 }
 @media(prefers-reduced-motion:reduce){.word-inner{opacity:1!important;transform:none!important;filter:none!important;animation:none!important}.blinking-dot,.blinking-dot::after{animation:none}}
+
+/* lisibilité sur les pages de couleur : plus de gris sur fond vif */
+.son figcaption span,.son small,#fiche .note2,.piste .titre small{color:inherit!important;opacity:.88}.son small{font-size:13px;line-height:1.45}
+#fiche .fp figcaption{font-size:13px;line-height:1.4}
+.vide-photo{color:inherit!important;opacity:.8;font-size:14px}
+body.dedans #q{background:color-mix(in srgb,var(--fond,#c9431c) 0%,#fdf0e2)!important;color:#5a1d0c!important}body.dedans #q::placeholder{color:#5a1d0c!important;opacity:.85}
+/* continuer le voyage */
+.voisins{max-width:1160px;margin:0 auto 56px}.voisins h3{font-size:clamp(28px,4vw,56px);font-weight:850;font-stretch:118%;letter-spacing:-.02em;margin-bottom:28px}
+.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.trois button{text-align:left;color:inherit;min-width:0}.trois .vue{display:block;aspect-ratio:3/2;border-radius:18px;overflow:hidden;background:#0003}.trois img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.16,1,.3,1)}
+.trois b{overflow-wrap:anywhere}.trois small{color:inherit!important;opacity:.85}@media(hover:hover){.trois button:hover img{transform:scale(1.05)}}
+@media(max-width:800px){.reste .grille{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.reste{padding-left:16px;padding-right:16px}.reste .grille>*{min-width:0}.reste .grille b{overflow-wrap:anywhere}.trois{gap:10px}.trois .vue{aspect-ratio:1;border-radius:12px}.trois b{font-size:15px}.trois small{font-size:12px}}
+.trois .vue img{opacity:1!important}
 </style></head><body>
 <div id="ouverture"><div id="tirages"></div><h2>Les instruments méconnus<br>de notre monde</h2><button id="passer">Passer l’introduction</button></div>
 <a class="saut" href="#conts">Choisir un continent</a><canvas id="ciel"></canvas><canvas id="encre" aria-hidden="true"></canvas><div id="g"></div>
@@ -799,17 +811,23 @@ async function plonger(p,sansHisto){if(plonge)return;plonge=true;fermer();fermer
   decaler(0);await anime(600,k=>{const e=k*k*k;g.pointOfView({lat:p.lat,lng:p.lng,altitude:mix(1.25,.22,e)},0);boite.style.transform=`scale(${1+e*.9})`;
    if(window.NUAGES)NUAGES.material.opacity=.2*(1-e);boite.style.opacity=1-Math.max(0,k-.8)/.2})}
  ouvrir(p);if(!sansHisto)history.pushState({id:p.id},'','#'+p.id)}
+// en bas d'un pays : les trois pays les plus proches, avec leur photo
+function voisins(p){const r=Math.PI/180,d=q=>Math.acos(Math.min(1,Math.sin(p.lat*r)*Math.sin(q.lat*r)+Math.cos(p.lat*r)*Math.cos(q.lat*r)*Math.cos((p.lng-q.lng)*r)));
+ const s=el('section','voisins');s.append(el('h3',null,'Continuer le voyage'));const gr=el('div','trois');
+ pays.filter(q=>q!==p&&PHOTOS[q.id]).sort((a,b)=>d(a)-d(b)).slice(0,3).forEach(q=>{const b=el('button'),v=el('span','vue'),i=el('img');i.loading='lazy';i.alt='';i.src=PHOTOS[q.id][0].replace('/500px-','/960px-');i.onerror=()=>{i.onerror=null;i.src=PHOTOS[q.id][0]};v.append(i);
+  b.append(v,el('b',null,q.n),el('small',null,q.l.length+(q.l.length>1?' instruments':' instrument')));
+  b.onclick=()=>{actif=q.f||null;peindre();g.pointOfView({lat:q.lat,lng:q.lng,altitude:.22},0);ouvrir(q);history.replaceState({id:q.id},'','#'+q.id)};gr.append(b)});s.append(gr);return s}
 function ouvrir(p){const o=$('#pays');o.textContent='';o.scrollTop=0;
  const avec=p.l.filter(f=>f.i),tete=avec[0]||p.l[0];
  const h=el('section','affiche');const fond=el('div','halo');if(tete.i)fond.style.backgroundImage=`url("${tete.i}")`;
  const nom=el('h2','geant');[...p.n].forEach((c,i)=>{const s=el('span','l',c===' '?'\u00a0':c);s.style.animationDelay=350+i*50+'ms';nom.append(s)});if(p.n.length>7)nom.style.fontSize=`min(${(118/p.n.length).toFixed(1)}vw,34vh)`;
  const obj=el('button','objet');obj.append(tete.i?photo(tete,true):el('span','sans',tete.n));obj.onclick=()=>cartel(tete,obj);
  const leg=el('div','texte premier');const voir=el('button','plus','Découvrir');voir.onclick=()=>cartel(tete,obj);leg.append(el('h3',null,tete.n),el('p',null,tete.t||''),voir);
- h.append(fond,nom,obj,leg,el('div','bas',p.l.length+' instruments. Faites défiler.'));o.append(h);
+ h.append(fond,nom,obj,leg,el('div','bas',p.l.length>1?p.l.length+' instruments. Faites défiler.':'1 instrument'));o.append(h);
  avec.slice(1,6).forEach((f,i)=>{const s=el('section','piece'+(i%2?' droite':''));const i1=el('button','grande');i1.append(photo(f,true));i1.onclick=()=>cartel(f,i1);
   const t=el('div','texte');const b=el('button','plus','Découvrir');b.onclick=()=>cartel(f,i1);t.append(el('h3',null,f.n),el('p',null,f.t||''),b);s.append(i1,t);o.append(s)});
  const reste=[...avec.slice(6),...p.l.filter(f=>!f.i)];if(reste.length){const s=el('section','reste');s.append(el('h3',null,'Les autres instruments'));const gr=el('div','grille');reste.forEach(f=>gr.append(vignette(f,'tuile')));s.append(gr);o.append(s)}
- const fin=el('button','entrer retour','Revenir à la Terre');fin.onclick=retour;const pied=el('div','pied');pied.append(fin);o.append(pied);
+ const fin=el('button','entrer retour','Revenir à la Terre');fin.onclick=retour;const pied=el('div','pied');pied.append(voisins(p),fin);o.append(pied);
  const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&(e.target.classList.add('vu'),io.unobserve(e.target))),{root:o,threshold:.15});
  o.querySelectorAll('.affiche,.piece,.tuile,.reste h3').forEach(x=>io.observe(x));
  o.onscroll=()=>{const k=o.scrollTop/H;if(k<1.2){nom.style.translate=`0 ${k*22}vh`;obj.style.translate=`0 ${-k*9}vh`}
