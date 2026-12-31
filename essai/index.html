@@ -1879,9 +1879,10 @@ const pau=btn('',()=>{arret=!arret;etat()},'pause'),etat=()=>{pau.innerHTML=arre
 const sui=btn('',()=>{if(prochain)montrer();else ecoule=DUREE},'pause');sui.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l9-7zM16 5h2.8v14H16z"/></svg>';sui.setAttribute('aria-label','Photo suivante');
 const agr=btn('',()=>explorer(),'pause');agr.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6h-2.2V7.8l-4.3 4.3-1.6-1.6 4.3-4.3H14zM10 20H4v-6h2.2v2.2l4.3-4.3 1.6 1.6-4.3 4.3H10z"/></svg>';agr.setAttribute('aria-label','Agrandir la Terre');agr.title='Agrandir la Terre';
 outils.append(ou,pau,sui,agr);acc.prepend(pied,hero,act,index,outils,consigne);
-window.SCENE=(t,dt)=>{const c=document.body.classList,dort=document.hidden||c.contains('dedans')||c.contains('menu')||c.contains('explore')||c.contains('cherche')||plonge;
+// 5 secondes à l'horloge, même si l'appareil affiche peu d'images par seconde
+let tic=0;window.SCENE=()=>{const ici=performance.now(),passe=Math.min(1000,ici-(tic||ici));tic=ici;const c=document.body.classList,dort=document.hidden||c.contains('dedans')||c.contains('menu')||c.contains('explore')||c.contains('cherche')||plonge;
  if(mode==='horizon'&&!plonge&&montre&&vue!==montre)vue=montre;
- if(!montre){if(prochain)montrer();return}if(!arret&&!dort)ecoule+=dt*1000;barre.style.transform=`scaleX(${Math.min(1,ecoule/DUREE).toFixed(3)})`;if(ecoule>=DUREE&&prochain&&!dort)montrer()};
+ if(!montre){if(prochain)montrer();return}if(!arret&&!dort)ecoule+=passe;barre.style.transform=`scaleX(${Math.min(1,ecoule/DUREE).toFixed(3)})`;if(ecoule>=DUREE&&prochain&&!dort)montrer()};
 window.SCENE_ENTRER=p=>{scene.animate([{transform:'scale(1)'},{transform:'scale(1.22)'}],{duration:1300,easing:'cubic-bezier(.5,0,.8,.4)'});return 950};
 window.SCENE_RETOUR=()=>{ecoule=0};preparer();
 
