@@ -131,7 +131,7 @@ def neufs(dem):
             f=i['title'].split(':',1)[1]
             if re.search(r'\.(ogg|oga|wav|mp3|flac|mid)$',f,re.I) and not f.lower().endswith('.mid') and any(s in f.casefold() for s in noms) and not re.match(r'(fr|en|de|ll-q)\b|.*pronunciation',f,re.I):
                 aud.append((f,'Fichier de l’article Wikipédia, nommé d’après l’instrument'))
-        son[q]=aud[:5]
+        son[q]=list(dict(aud).items())[:5]
     F=fichier({f.replace('_',' ') for l in img.values() for f in l}|{f for l in son.values() for f,_ in l})
     res=[]
     for q,e in E.items():
