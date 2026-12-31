@@ -1,0 +1,16 @@
+name: Trier les découvertes
+on:
+  push: {branches: [filtre], paths: [filtre.py, .github/workflows/filtre.yml]}
+permissions: {contents: write}
+jobs:
+  filtre:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          git config user.name atlas-bot
+          git config user.email atlas-bot@users.noreply.github.com
+          python3 -u filtre.py
