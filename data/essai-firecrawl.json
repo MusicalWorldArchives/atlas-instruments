@@ -1,0 +1,445 @@
+{
+ "date": "2026-12-31",
+ "note": "Essai Firecrawl : propositions, non lues par build.py. Les textes ne viennent pas des introductions Wikipédia : ne pas les verser dans d.h, dont la fiche annonce « Introduction de Wikipédia ».",
+ "fiches": [
+  {
+   "slug": "adungu-q3605859",
+   "nom": "Adungu",
+   "lieu": "Alur, Ouganda",
+   "texte": "L'adungu est la harpe arquée des Alur, dans le nord-ouest de l'Ouganda. Sa caisse est creusée dans un seul bloc de bois et couverte de peaux cousues ensemble. Sur l'exemplaire décrit par le Grinnell College, neuf cordes en boyau relient la table de peau aux chevilles d'un manche courbe, et on les pince avec les doigts des deux mains. À partir des années 1960, l'adungu est enseigné dans les écoles du pays et joué en ensembles réunissant plusieurs tailles d'instruments.",
+   "sources": [
+    [
+     "Grinnell College, collection d'instruments",
+     "https://omeka-s.grinnell.edu/s/MusicalInstruments/item/2959"
+    ]
+   ],
+   "corrections": [],
+   "photo": {
+    "fichier": "adungu.jpg",
+    "etat": "retenue",
+    "credit": "Rwhaun, CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Three_Adungu_Harps.jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/6/66/Three_Adungu_Harps.jpg",
+    "note": "Trois tailles d'adungu, à Adjumani en Ouganda."
+   },
+   "reste": null
+  },
+  {
+   "slug": "kaco-q6344764",
+   "nom": "Kaco",
+   "lieu": "Aïnous de Sakhaline, Russie",
+   "texte": "Le kaco est un tambour sur cadre à une seule peau, joué par les chamanes aïnous de Sakhaline. Un cercle de bois souple est couvert d'une peau de chevreuil, de cerf ou de phoque, entre autres. On le tient de l'intérieur, par des liens de tendon ou de cuir. La baguette, en bouleau, en saule ou en mélèze, était souvent garnie de peau de chien. Les Aïnous de Hokkaidō ne l'employaient presque pas.",
+   "sources": [
+    [
+     "V. Mamcheva, 2021 (article en russe)",
+     "https://fehu.philology.nsc.ru/journals/ykns/pdf/YKNS_41/2021_32_46_Mamcheva.pdf"
+    ],
+    [
+     "The Met, « Kazo »",
+     "https://www.metmuseum.org/art/collection/search/500651"
+    ]
+   ],
+   "corrections": [],
+   "photo": {
+    "fichier": "kaco.jpg",
+    "etat": "retenue",
+    "credit": "The Metropolitan Museum of Art, domaine public",
+    "page": "https://www.metmuseum.org/art/collection/search/500651",
+    "image": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/500651/2021590/main-image",
+    "note": "Tambour aïnou du XIXe siècle, vu de l'intérieur, avec sa baguette. Le musée l'appelle « Kazo »."
+   },
+   "reste": null
+  },
+  {
+   "slug": "uli-uli-q55180280",
+   "nom": "'uli'uli",
+   "lieu": "Hawaï, États-Unis",
+   "texte": "L''uli'uli est un hochet hawaïen fait d'une calebasse remplie de graines et surmontée d'un disque de plumes. On le secoue ou on le frappe contre le corps ou la paume pour accompagner la danse hula. Le journal du capitaine James Cook décrit des hochets de ce genre dès février 1778. Aujourd'hui, on les joue par paires.",
+   "sources": [
+    [
+     "The Met, « 'Uli'Uli »",
+     "https://www.metmuseum.org/art/collection/search/501366"
+    ]
+   ],
+   "corrections": [
+    "Pays : « non précisé » devient États-Unis (Hawaï).",
+    "Famille : aucune, devient percussions."
+   ],
+   "photo": {
+    "fichier": "uliuli.jpg",
+    "etat": "retenue",
+    "credit": "The Metropolitan Museum of Art, domaine public",
+    "page": "https://www.metmuseum.org/art/collection/search/501366",
+    "image": "https://images.metmuseum.org/CRDImages/mi/original/midp89.4.751_1.jpg",
+    "note": "Hochet du XIXe siècle."
+   },
+   "reste": null
+  },
+  {
+   "slug": "ramsinga-q3929958",
+   "nom": "Ramsinga",
+   "lieu": "Inde et Népal",
+   "texte": "Au Népal, cette longue trompe courbe en cuivre s'appelle narsĩngā. Son embouchure est toujours en forme de bol peu profond, mais sa courbe et sa longueur changent selon les régions. Dans l'ouest du pays, elle est plus courte, moins courbée, et se joue avec une autre trompe, le karnāl. Dans l'est, les musiciens gorkha emploient la respiration circulaire et un roulement de langue.",
+   "sources": [
+    [
+     "The Met, « Narsĩngā »",
+     "https://www.metmuseum.org/art/collection/search/503280"
+    ]
+   ],
+   "corrections": [],
+   "photo": {
+    "fichier": "ramsinga.jpg",
+    "etat": "retenue",
+    "credit": "The Metropolitan Museum of Art, domaine public",
+    "page": "https://www.metmuseum.org/art/collection/search/503280",
+    "image": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/503280/2304811/main-image",
+    "note": "Exemplaire népalais du XIXe siècle, sous son nom népalais de narsĩngā."
+   },
+   "reste": null
+  },
+  {
+   "slug": "donso-ngoni-q2197997",
+   "nom": "Donso ngoni",
+   "lieu": "Wasulu : Mali, Guinée, Côte d'Ivoire",
+   "texte": "Le donso ngoni est la harpe des chasseurs du Wasulu, région partagée entre le sud du Mali, l'est de la Guinée et le nord-ouest de la Côte d'Ivoire. Son manche traverse une calebasse couverte de peau. Il porte six cordes en tendon, accordées sur cinq notes, et un bruiteur en métal, le segesege, fixé en haut du manche. La main gauche pince la plupart des cordes. Le musicien des chasseurs était aussi vu comme un intermédiaire avec les forces surnaturelles.",
+   "sources": [
+    [
+     "The Met, « Donsó Ngoni »",
+     "https://www.metmuseum.org/art/collection/search/502610"
+    ]
+   ],
+   "corrections": [
+    "Pays : 18 pays affichés, dont Sainte-Hélène et le Cap-Vert. Le musée n'en cite que trois : Mali, Guinée et Côte d'Ivoire."
+   ],
+   "photo": {
+    "fichier": "donso.jpg",
+    "etat": "retenue",
+    "credit": "The Metropolitan Museum of Art, domaine public",
+    "page": "https://www.metmuseum.org/art/collection/search/502610",
+    "image": "https://images.metmuseum.org/CRDImages/mi/original/259041.JPG",
+    "note": "Instrument wasulu du XIXe siècle. Photo ancienne en noir et blanc."
+   },
+   "reste": null
+  },
+  {
+   "slug": "pena-q19895199",
+   "nom": "Pena",
+   "lieu": "Meitei, Manipur, Inde",
+   "texte": "Le pena est la vièle à une corde des Meitei, au Manipur, dans le nord-est de l'Inde. Son corps est une tige de bambou fixée à une demi-noix de coco. La corde est traditionnellement en crin de cheval. L'archet, très courbé, porte parfois de petits grelots. On le joue surtout pendant la fête du Lai Haraoba, et on l'entendait autrefois à la cour royale.",
+   "sources": [
+    [
+     "Wikipédia (en), « Pena »",
+     "https://en.wikipedia.org/wiki/Pena_(musical_instrument)"
+    ]
+   ],
+   "corrections": [
+    "Région : la fiche dit « jouée en Assam ». C'est le Manipur.",
+    "Famille : aucune, devient cordes frottées."
+   ],
+   "photo": {
+    "fichier": "pena.jpg",
+    "etat": "retenue",
+    "credit": "Ramesh Lalwani, CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pena_Players.jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Pena_Players.jpg",
+    "note": "Deux joueurs, avec l'archet à grelots bien visible."
+   },
+   "reste": null
+  },
+  {
+   "slug": "litungu-q6653370",
+   "nom": "Litungu",
+   "lieu": "Luhya et Bukusu, Kenya",
+   "texte": "Le litungu est une lyre à sept cordes des Luhya-Bukusu, dans l'ouest du Kenya. Sa table était en peau de lézard et ses cordes en tendon. Elles sont maintenant souvent en contreplaqué et en nylon. Le musicien chante en s'accompagnant seul, parfois avec une vièle siriri ou un hochet. On l'entend aux moissons, aux concours, aux naissances et pour raconter des histoires.",
+   "sources": [
+    [
+     "MIMO, vocabulaire des instruments",
+     "https://vocabulary.mimo-international.com/InstrumentsKeywords/en/page/10073"
+    ]
+   ],
+   "corrections": [],
+   "photo": {
+    "fichier": "litungu.jpg",
+    "etat": "retenue",
+    "credit": "Mikael Bodner / Scenkonstmuseet, CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Litungu_-_SMV_-_X5200_01.tif",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Litungu_-_SMV_-_X5200_01.tif/lossy-page1-500px-Litungu_-_SMV_-_X5200_01.tif.jpg",
+    "note": "Exemplaire de musée fabriqué à Bagamoyo, en Tanzanie, et non au Kenya. À dire dans la légende."
+   },
+   "reste": null
+  },
+  {
+   "slug": "halam-q5891381",
+   "nom": "Halam",
+   "lieu": "Wolof, Sénégal et Gambie",
+   "texte": "Le halam, ou xalam, est un luth sans frettes des Wolof de Sénégambie. Son manche est un simple bâton, et sa caisse en bois, en forme d'auge, est couverte de cuir de vache. Il a le plus souvent cinq cordes, attachées au manche par des lanières de cuir. Ceux qui en jouent, les xalamkat, sont des griots : ils chantent les louanges, connaissent les généalogies et conseillent les chefs.",
+   "sources": [
+    [
+     "World Musical Instrument Collection, « Wolof xalam »",
+     "https://wmic.net/wolof-xalam-2/"
+    ]
+   ],
+   "corrections": [
+    "Nature : la fiche parle d'une « guitare ». C'est un luth."
+   ],
+   "photo": {
+    "fichier": "halam.jpg",
+    "etat": "retenue",
+    "credit": "François-Edmond Fortier, domaine public",
+    "page": "https://commons.wikimedia.org/wiki/File:Senegalese_Halamkat_holding_a_khalam.gif",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/5/58/Senegalese_Halamkat_holding_a_khalam.gif",
+    "note": "Carte postale du Sénégal, vers 1900. J'ai écarté le « Halam » du Met, que le musée classe comme marocain."
+   },
+   "reste": null
+  },
+  {
+   "slug": "gumleaf-q1554412",
+   "nom": "Gumleaf",
+   "lieu": "Aborigènes d'Australie",
+   "texte": "La gumleaf est une feuille d'eucalyptus que l'on tient contre les lèvres et que le souffle fait vibrer. La plus ancienne trace écrite de ce jeu chez les Aborigènes date de 1876, dans l'ouest du Queensland. Dans les années 1920 et 1930, des orchestres de feuilles comme celui de Burnt Bridge jouaient des hymnes, du jazz et des chansons. Des musiciens ont joué de la feuille à l'inauguration du pont du port de Sydney, en 1932.",
+   "sources": [
+    [
+     "The Conversation, sur Roseina Boston",
+     "https://theconversation.com/art-of-the-gumleaf-gumbaynggirr-elder-roseina-boston-turns-80-37794"
+    ]
+   ],
+   "corrections": [
+    "Championnat : la fiche dit qu'il a lieu « chaque année depuis 1977 ». Il s'est arrêté en 1997."
+   ],
+   "photo": {
+    "fichier": "gumleaf.jpg",
+    "etat": "à valider",
+    "credit": "National Library of Australia, sans restriction connue",
+    "page": "https://commons.wikimedia.org/wiki/File:Recto_of_Gum_leaf_Band_at_Lake_Tyers,_Victoria._(16216416464).jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Recto_of_Gum_leaf_Band_at_Lake_Tyers%2C_Victoria._%2816216416464%29.jpg",
+    "note": "L'orchestre de Lake Tyers. On voit les musiciens jouer, mais la feuille reste petite."
+   },
+   "reste": null
+  },
+  {
+   "slug": "lokanga-bara-q6668609",
+   "nom": "Lokanga bara",
+   "lieu": "Bara et Antandroy, Madagascar",
+   "texte": null,
+   "sources": [
+    [
+     "Wikipédia (en), « Lokanga bara »",
+     "https://en.wikipedia.org/wiki/Lokanga_bara"
+    ]
+   ],
+   "corrections": [
+    "Famille : rangé dans les cordes pincées. C'est une vièle, donc cordes frottées."
+   ],
+   "photo": {
+    "fichier": "lokanga.jpg",
+    "etat": "à valider",
+    "credit": "Lemurbaby, CC BY 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lokanga_closeup.jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/8/86/Lokanga_closeup.jpg",
+    "note": "Musicien du groupe Vilon'androy. L'instrument est en partie caché par l'archet et le bras."
+   },
+   "reste": "Pas de texte ajouté : le musée de Berlin décrit une lokanga sakalava à quatre cordes, pas celle des Bara."
+  },
+  {
+   "slug": "omichicahuaztli-q30917147",
+   "nom": "Omichicahuaztli",
+   "lieu": "Mexicas, Mexique",
+   "texte": "L'omichicahuaztli est un racleur préhispanique : on frotte un objet contre les entailles creusées en travers d'un os long. Chez les Mexicas, l'os est surtout un fémur humain d'adulte. Les plus anciens connus, à Chupícuaro, étaient en bois de cerf et en omoplate. Le nom vient du nahuatl omitl, « os », et chicahua, « fortifier ». Les chroniques de Tezozómoc et de Sahagún décrivent son emploi lors des funérailles.",
+   "sources": [
+    [
+     "Anthropological Science, 2025",
+     "https://www.jstage.jst.go.jp/article/ase/133/1/133_241018/_html/-char/en"
+    ]
+   ],
+   "corrections": [
+    "Langue : le texte de la fiche est encore en espagnol.",
+    "Matière : la fiche parle d'os et de crocs de chiens. L'étude dit surtout des fémurs humains."
+   ],
+   "photo": null,
+   "reste": "Photo : aucune image libre trouvée."
+  },
+  {
+   "slug": "porutu-q116761454",
+   "nom": "Pōrutu",
+   "lieu": "Māori, Nouvelle-Zélande",
+   "texte": "Le pōrutu est une longue flûte des Māori, plus longue que le kōauau. Ses trous de jeu sont placés vers le bas du tube, et le son saute entre les harmoniques graves et aigus. Il était peut-être plus courant chez les Māori de l'île du Sud. Les flûtes māori sont liées à Raukatauri, déesse de la musique de flûte, qui se changea en papillon à fourreau pour ne jamais quitter la sienne.",
+   "sources": [
+    [
+     "Te Ara, encyclopédie de Nouvelle-Zélande",
+     "https://teara.govt.nz/en/maori-musical-instruments-taonga-puoro/print"
+    ]
+   ],
+   "corrections": [
+    "Pays : 9 affichés, dont la France et le Chili. Les sources ne parlent que de la Nouvelle-Zélande."
+   ],
+   "photo": null,
+   "reste": "Photo : les images trouvées ne nomment pas l'instrument avec certitude."
+  },
+  {
+   "slug": "njarka-q3869301",
+   "nom": "Njarka",
+   "lieu": "Songhaï, Mali",
+   "texte": null,
+   "sources": [
+    [
+     "Wikipédia (en), « Njarka »",
+     "https://en.wikipedia.org/wiki/Njarka"
+    ]
+   ],
+   "corrections": [
+    "Pays : « non précisé » devient Mali."
+   ],
+   "photo": null,
+   "reste": "Pas de texte ajouté : la fiche parle d'une corde en crin de chameau, une autre page d'une corde en boyau. Photos trouvées interdites d'usage commercial."
+  },
+  {
+   "slug": "tidinit-q112188816",
+   "nom": "Tidinit",
+   "lieu": "Maures, Mauritanie",
+   "texte": "Le tidinit est un luth de quatre ou cinq cordes, à caisse de bois couverte de peau. C'est l'instrument des hommes dans les familles de griots maures, les iggawen, où il se transmet de père en fils. Les femmes jouent la harpe ardin. Il mène la musique classique maure : pendant le concert, le musicien tend ou détend ses cordes pour passer d'un mode à l'autre.",
+   "sources": [
+    [
+     "PAM Magazine",
+     "https://pam-magazine.com/moorish-music-a-sharan-classical-art"
+    ],
+    [
+     "Bledi",
+     "https://bledi.org/tradition/the-theydinn"
+    ]
+   ],
+   "corrections": [
+    "Famille : aucune, devient cordes pincées.",
+    "Doublon : une fiche « Tidinet » existe déjà pour le même instrument."
+   ],
+   "photo": null,
+   "reste": "Photo : aucune image libre trouvée."
+  },
+  {
+   "slug": "salamuri-q3469620",
+   "nom": "Salamuri",
+   "lieu": "Géorgie",
+   "texte": "Le salamuri est une flûte de berger géorgienne, proche de la flûte à bec. Les bergers la taillaient dans le roseau ou le sureau, puis la trempaient dans l'eau salée pour la rendre plus solide. On l'appelle salamuri en Kartlie et st'viri en Kakhétie. Une flûte en os, dite « du jeune berger », a été trouvée dans les fouilles de Mtskheta.",
+   "sources": [
+    [
+     "Geofolk",
+     "https://geofolk.ge/en/article/stviri-tu-salamuri--/208"
+    ]
+   ],
+   "corrections": [],
+   "photo": null,
+   "reste": "Photo : la seule libre ne montre qu'une bande étroite du tube. Écartée."
+  },
+  {
+   "slug": "washint-q2383880",
+   "nom": "Washint",
+   "lieu": "Amhara, Éthiopie",
+   "texte": "Le washint est une flûte de bambou ouverte aux deux bouts, dans laquelle on souffle par l'extrémité. Celui du musée Horniman, à Londres, vient du Shewa et a été recueilli vers 1965 chez les Amhara. Il mesure un peu moins de 40 cm et porte quatre trous de jeu, sans trou pour le pouce. Il joue sans doute une gamme de cinq notes.",
+   "sources": [
+    [
+     "Horniman Museum, M19.4.66/3",
+     "https://www.horniman.ac.uk/object/M19.4.66/3/json/"
+    ]
+   ],
+   "corrections": [],
+   "photo": null,
+   "reste": "Photo : aucune image libre trouvée."
+  },
+  {
+   "slug": "atenteben-q530209",
+   "nom": "Atenteben",
+   "lieu": "Akan, Ghana",
+   "texte": "L'atenteben est une flûte de bambou d'environ 38 cm. Elle se jouait de travers. Le compositeur Ephraim Amu en a fait une flûte droite et a créé pour elle, dans les années 1950, une musique écrite. On l'entend aujourd'hui dans le highlife, le reggae et le jazz au Ghana.",
+   "sources": [
+    [
+     "Graphic Showbiz (Ghana)",
+     "https://www.graphic.com.gh/entertainment/showbiz-news/the-atenteben-punching-above-its-weight.html"
+    ],
+    [
+     "University of Alberta",
+     "https://sites.ualberta.ca/~michaelf/African Music_Site/Instruments.htm"
+    ]
+   ],
+   "corrections": [],
+   "photo": null,
+   "reste": "Photo : aucune image libre trouvée."
+  },
+  {
+   "slug": "akadinda-q415058",
+   "nom": "Akadinda",
+   "lieu": "Baganda, Ouganda",
+   "texte": "L'akadinda est un xylophone du Buganda, lié au palais du Kabaka, le roi. Plusieurs musiciens y emboîtent leurs parties : l'un donne le départ, un autre ajoute deux notes entre chacun de ses coups. En 1966, le palais fut pris et le royaume aboli, et les musiciens royaux perdirent leur rôle. En 1987, on l'enseignait encore dans les deux villages d'où venaient les joueurs du palais.",
+   "sources": [
+    [
+     "African Music, université Rhodes",
+     "https://journal.ru.ac.za/index.php/africanmusic/article/view/1996/1071"
+    ]
+   ],
+   "corrections": [],
+   "photo": null,
+   "reste": "Photo : aucune image libre trouvée."
+  },
+  {
+   "slug": "bobre-q2908211",
+   "nom": "Bobre",
+   "lieu": "La Réunion",
+   "texte": "Le bobre est l'arc musical de La Réunion. Il est peut-être venu de Madagascar avec les personnes mises en esclavage. Une calebasse, tenue contre le ventre ou la poitrine, amplifie la corde, aujourd'hui un fil d'acier ou un câble de frein de vélo. On frappe la corde avec une baguette d'environ 30 cm, le batavek. Il accompagne les complaintes comme le maloya de fête, et une image de 1861 le montre déjà.",
+   "sources": [
+    [
+     "Portail Esclavage Réunion",
+     "https://www.portail-esclavage-reunion.fr/en/documentaires/memory-of-slavery/artistic-works/maloya-and-sega-slaverys-musical-legacy/"
+    ]
+   ],
+   "corrections": [],
+   "photo": null,
+   "reste": "Photo : aucune image libre trouvée. Les gravures de 1861 et 1863 citées par cette page sont une piste."
+  },
+  {
+   "slug": "phin-pia-q6583096",
+   "nom": "Phin pia",
+   "lieu": "Lanna, Thaïlande",
+   "texte": "La phin pia est une cithare sur bâton du nord de la Thaïlande. Une demi-noix de coco sert de caisse : le musicien l'appuie contre sa poitrine nue et la déplace pour changer le timbre. Une corde fait la mélodie, les autres un bourdon. L'embout en bronze a souvent la forme d'un éléphant ou d'un hatsadiling, l'oiseau fabuleux du Lanna. L'instrument est devenu très rare.",
+   "sources": [
+    [
+     "World Musical Instrument Collection",
+     "https://wmic.net/?p=27762"
+    ],
+    [
+     "Revue thaïlandaise WIPIT",
+     "https://so02.tci-thaijo.org/index.php/WIPIT/article/view/259093"
+    ]
+   ],
+   "corrections": [],
+   "photo": null,
+   "reste": "Photo : celles trouvées sont interdites d'usage commercial."
+  },
+  {
+   "slug": "eagle-bone-whistle-q5325306",
+   "nom": "Eagle bone whistle",
+   "lieu": "Peuples des Plaines, États-Unis",
+   "texte": "Ce sifflet est taillé dans un os d'aile d'aigle. Celui du Penn Museum vient des Grandes Plaines, mesure 12 cm et porte une ligature de tendon. Il accompagne la Danse du Soleil, notamment chez les Crow et les Lakota. C'est d'abord un objet sacré. Les aigles sont protégés par la loi américaine, et la détention de leurs os est réglementée.",
+   "sources": [
+    [
+     "Penn Museum, 45-15-1217",
+     "https://collections.penn.museum/collections/object/81972"
+    ],
+    [
+     "Wikipédia (en)",
+     "https://en.wikipedia.org/wiki/Eagle-bone_whistle"
+    ]
+   ],
+   "corrections": [],
+   "photo": null,
+   "reste": "Photo : les images de musée trouvées ne sont pas libres."
+  },
+  {
+   "slug": "erikundi-q5389067",
+   "nom": "Erikundi",
+   "lieu": "Abakuá, Cuba",
+   "texte": null,
+   "sources": [],
+   "corrections": [],
+   "photo": null,
+   "reste": "Rien ajouté : la page cubaine qui le décrit ne s'est pas ouverte, et je n'ai pas voulu écrire sans l'avoir lue. Aucune photo libre."
+  }
+ ]
+}
