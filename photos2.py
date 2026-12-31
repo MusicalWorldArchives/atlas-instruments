@@ -29,10 +29,16 @@ MAUVAIS=re.compile(r'\.(svg|gif|tif|pdf|djvu|ogg|webm)$|\b(map|locator|logo|flag
 net=lambda s:re.sub(r'\s+',' ',html.unescape(re.sub('<[^>]+>','',s or ''))).strip()
 import unicodedata
 def cle(s):return re.sub(r'[^a-z0-9]','',unicodedata.normalize('NFKD',(s or '').lower()).encode('ascii','ignore').decode())
+ECHECS=[0]
 def met(u):
-    b=lire('https://collectionapi.metmuseum.org/public/collection/v1/'+u,essais=3)
-    try:return json.loads(b) if b else {}
-    except ValueError:return {}
+    if ECHECS[0]>=6:return {}
+    try:
+        with urllib.request.urlopen(urllib.request.Request('https://collectionapi.metmuseum.org/public/collection/v1/'+u,headers={'User-Agent':UA}),timeout=20) as r:j=json.load(r)
+        ECHECS[0]=0;return j
+    except Exception as e:
+        if getattr(e,'code',0)!=404:
+            ECHECS[0]+=1;print('Met refuse',getattr(e,'code',e),flush=True);time.sleep(3)
+        return {}
 def main():
     M=json.load(open(D/'manquants.json'));noms={}
     for i in range(0,len(M),50):
@@ -53,6 +59,7 @@ def main():
     # 1. Metropolitan Museum : images du domaine public (CC0), nom exact exigé
     cache={}
     for i,x in enumerate(M):
+        if ECHECS[0]>=6:break
         for nom in noms[x['s']][:3]:
             r=met('search?hasImages=true&departmentId=18&q='+urllib.parse.quote(nom));ids=(r.get('objectIDs') or [])[:12];pris=0
             for o in ids:
