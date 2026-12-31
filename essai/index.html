@@ -477,6 +477,11 @@ body.encre:not(.explore):not(.dedans) header::before{display:none}
 /* accueil : la planète au milieu, un mur de photos des pays qui défile derrière, les choix de chaque côté */
 :root{--gs:'General Sans',Outfit,-apple-system,sans-serif;--neon:#39FF14;--pf:'Playfair Display',Georgia,serif}
 html,body,#ouverture{background:#050506!important}
+/* balayage d'entrée : le bord en couleurs des flammes glisse et découvre la page */
+#ouverture{inset:0 auto 0 -112vmax!important;width:calc(100vw + 222vmax);transition:none;pointer-events:none;will-change:transform;background:linear-gradient(98deg,#ffb06000 6%,#ffb06014 8%,#ffa95a4d 11%,#ff7a35c4 16%,#e4326fe6 20%,#6a2bbdf2 25%,#1b1147 29%,#050506 33%)!important}
+#ouverture.balaie{animation:balayage 1.9s cubic-bezier(.6,0,.25,1) forwards}
+@keyframes balayage{to{transform:translate3d(calc(100vw + 117vmax),0,0)}}
+@media(prefers-reduced-motion:reduce){#ouverture.balaie{animation:none;opacity:0;transition:opacity .5s}}
 #ciel,#voies,body.encre:not(.explore) #barre,body.encre:not(.explore):not(.dedans):not(.cherche) header .ch{display:none!important}
 body.encre:not(.explore):not(.dedans) header .ch{visibility:visible}
 #murs{position:fixed;inset:0;z-index:0;overflow:hidden;background:#050506;transition:opacity .6s}
@@ -717,7 +722,7 @@ function eclairage(mat){const T=mat.map.constructor,t=new T(numeroter());t.magFi
    totalEmissiveRadiance+=vec3(.22,.42,.85)*pow(1.-clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.),5.);
    if(selA+selB>.5){vec2 tx=vec2(${IW}.,${IH}.),q=vMapUv*tx,i=floor(q),f=q-i;
     vec3 a=vec3(.5*(1.-f.x)*(1.-f.x),.5+f.x*(1.-f.x),.5*f.x*f.x),b=vec3(.5*(1.-f.y)*(1.-f.y),.5+f.y*(1.-f.y),.5*f.y*f.y);float c=0.;
-    for(int y=0;y<3;y++)for(int x=0;x<3;x++)c+=a[x]*b[y]*estPays((i+vec2(float(x)-.5,float(y)-.5))/tx);
+    vec2 e=3./tx;if(estPays(vMapUv)+estPays(vMapUv+e)+estPays(vMapUv-e)+estPays(vMapUv+vec2(e.x,-e.y))+estPays(vMapUv-vec2(e.x,-e.y))>.5)for(int y=0;y<3;y++)for(int x=0;x<3;x++)c+=a[x]*b[y]*estPays((i+vec2(float(x)-.5,float(y)-.5))/tx);
     totalEmissiveRadiance+=vec3(1.,.62,.34)*c*.3+vec3(1.,.9,.76)*(1.-abs(c-.5)*2.)*step(.02,c)*.9;}`)};
  mat.needsUpdate=true}
 const NUM=new Map(F.map((f,i)=>[f,i+1]));
@@ -895,13 +900,11 @@ $('#marque').onclick=()=>{fermerFamille();accueillir();$('#pays').classList.cont
 const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const choisies=[];for(const p of melange(pays)){const a=p.l.filter(f=>f.i&&f.cr&&!choisies.includes(f));if(a.length)choisies.push(a[Math.random()*a.length|0]);if(choisies.length===18)break}
 let parti=false;
-function entrerMusee(){if(parti)return;parti=true;const o=$('#ouverture');o.classList.add('fin');document.body.classList.add('pret');setTimeout(()=>o.remove(),1400);try{sessionStorage.setItem('vu','1')}catch(e){}}
-function ouverture(){const o=$('#ouverture');let vu=false;try{vu=sessionStorage.getItem('vu')}catch(e){}
- if(vu||doux){o.remove();parti=true;document.body.classList.add('pret');return}
- const places=[[-30,-16,-8],[24,-20,6],[-16,18,4],[30,14,-5],[2,-24,-2],[-36,6,7],[38,-4,3],[8,22,-7],[-24,-26,5],[18,2,8],[-8,4,-4]];
- choisies.slice(0,11).forEach((f,i)=>{const [x,y,a]=places[i],d=el('figure');const m=photo(f);m.loading='eager';d.append(m,el('figcaption',null,f.n+', '+f.n2[0]));
-  d.style.cssText=`--x:${x}vw;--y:${y}vh;--a:${a}deg;animation-delay:${.3+i*.28}s`;$('#tirages').append(d)});
- $('#passer').onclick=entrerMusee;setTimeout(()=>o.classList.add('titre'),3700);setTimeout(entrerMusee,6200)}
+// l'entrée : un balayage en dégradé découvre le menu dès que la Terre et les premières photos sont là
+function entrerMusee(){}
+function ouverture(){const o=$('#ouverture'),t0=performance.now();o.textContent='';parti=true;
+ (function attendre(){if((!window.ANNEAU||document.querySelectorAll('.photo img.la').length<8)&&performance.now()-t0<4500)return setTimeout(attendre,80);
+  document.body.classList.add('pret');o.classList.add('balaie');setTimeout(()=>o.remove(),doux?700:2100)})()}
 
 taille();g.pointOfView({lat:LAT0,lng:20,altitude:altitude(cadre().r)},0);ouverture();
 // Frontières peintes sur la carte elle-même : aucune opération de dessin en plus.
