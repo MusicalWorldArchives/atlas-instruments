@@ -1,19 +1,18 @@
-name: Chercher des photos
+name: Chercher des textes
 on:
   push:
-    branches: [photos]
-    paths: [photos.py, .github/workflows/photos.yml]
+    branches: [textes]
+    paths: [textes.py, .github/workflows/textes.yml]
 permissions: {contents: write}
 jobs:
-  photos:
+  textes:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: pip install -q pillow
       - run: |
           git config user.name atlas-bot
           git config user.email atlas-bot@users.noreply.github.com
-          python3 -u photos.py
+          python3 -u textes.py
