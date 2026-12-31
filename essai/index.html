@@ -1869,7 +1869,7 @@ const charger=(img,p)=>new Promise(ok=>{const u=PHOTOS[p.id][0],l=[...new Set([u
  const essai=k=>{if(k>=l.length)return ok(false);img.onerror=()=>essai(k+1);img.onload=()=>(img.decode?img.decode().catch(()=>{}):Promise.resolve()).then(()=>ok(true));img.src=l[k]};essai(0)});
 let charge=false;function preparer(){if(charge||prochain)return;charge=true;const p=file[++rang%file.length],img=cal[1-face];img.classList.remove('la');
  // le calque caché finit son fondu avant de recevoir la photo suivante
- setTimeout(()=>charger(img,p).then(ok=>{charge=false;if(ok)prochain=p;else preparer()}),montre?1500:0)}
+ setTimeout(()=>charger(img,p).then(ok=>{charge=false;if(ok)prochain=p;else preparer()}),montre?300:0)}
 function montrer(){const a=cal[face],b=cal[1-face];avantP=montre;montre=prochain;prochain=null;face=1-face;quand=performance.now();ecoule=0;b.style.zIndex=1;a.style.zIndex=0;b.classList.add('la');b.animate(doux?[]:[{transform:'scale(1.07)'},{transform:'scale(1)'}],{duration:DUREE+2200,easing:'cubic-bezier(.2,.6,.3,1)',fill:'both'});
  setTimeout(()=>a.classList.remove('la'),1300);if(mode==='horizon'&&!plonge){vue=montre;voyager(avantP,montre)}setTimeout(preparer,1400)}
 const visible=()=>avantP&&performance.now()-quand<450?avantP:montre;
