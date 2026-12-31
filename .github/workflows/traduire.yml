@@ -1,0 +1,19 @@
+name: Traduire en français
+on:
+  push:
+    branches: [traduire]
+    paths: [traduire.py, .github/workflows/traduire.yml]
+permissions: {contents: write}
+jobs:
+  traduire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q ctranslate2 "transformers<5" sentencepiece huggingface_hub py3langid
+      - run: |
+          git config user.name atlas-bot
+          git config user.email atlas-bot@users.noreply.github.com
+          python3 -u traduire.py
