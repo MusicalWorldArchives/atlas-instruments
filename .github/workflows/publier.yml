@@ -2,26 +2,33 @@ name: Importer et publier
 on:
   workflow_dispatch:
   push: {branches: [main]}
-permissions: {contents: write, pages: write, id-token: write}
+permissions: {}
 concurrency: {group: atlas}
 jobs:
+  # Chaque étape n'a que les droits dont elle a besoin, et les outils sont figés sur une version précise.
   site:
     runs-on: ubuntu-latest
-    environment: {name: github-pages, url: "${{ steps.deploiement.outputs.page_url }}"}
+    permissions: {contents: write}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - run: python3 importer.py
         if: ${{ !contains(github.event.head_commit.message, '[essai]') }}
       - run: python3 build.py
       - name: Ajouter la page d'essai
-        run: if [ -d essai ]; then cp -r essai site/essai; fi
+        run: if [ -d essai ]; then cp -r essai site/essai && python3 normes/securiser.py site/essai; fi
       - name: Garder la progression
         run: |
           git config user.name atlas-bot
           git config user.email atlas-bot@users.noreply.github.com
           git add data
           git diff --cached --quiet || (git commit -m "Progression de l'import" && git push)
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with: {path: site}
+  deploiement:
+    needs: site
+    runs-on: ubuntu-latest
+    permissions: {pages: write, id-token: write}
+    environment: {name: github-pages, url: "${{ steps.deploiement.outputs.page_url }}"}
+    steps:
       - id: deploiement
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

@@ -14,3 +14,8 @@ Pour tout réimporter, supprimez data/suivi.json.
 
 ## Réglage
 SEUIL (30) : baissez-le pour ne garder que les instruments les plus confidentiels.
+
+## Sécurité et mentions légales de la page d'essai
+Le dossier normes/ est appliqué à la copie publiée, pas à essai/index.html.
+- securiser.py bloque tout script étranger et empêche les cookies des sites de photos. Une photo d'un nouveau site doit y être autorisée (liste IMAGES), sinon elle ne s'affiche pas ; le journal de publication le signale.
+- informations.html contient les mentions légales.
