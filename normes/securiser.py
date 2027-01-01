@@ -46,7 +46,7 @@ def securiser(h):
     if hotes:avertir('photos bloquées, site non autorisé : '+', '.join(sorted(hotes)))
     csp="; ".join(["default-src 'none'","script-src "+' '.join(dict.fromkeys(empreinte(s) for s in SCRIPT.findall(h))),
         "style-src 'unsafe-inline'","font-src data:","img-src 'self' data: blob: "+' '.join(IMAGES),
-        "media-src 'self' "+' '.join(SONS),"connect-src "+' '.join(IMAGES),"base-uri 'none'","form-action 'none'","upgrade-insecure-requests"])
+        "media-src 'self' "+' '.join(SONS),"connect-src 'self' "+' '.join(IMAGES),"base-uri 'none'","form-action 'none'","upgrade-insecure-requests"])
     return h.replace('@@CSP@@',f'<meta http-equiv="Content-Security-Policy" content="{csp}"><meta name="referrer" content="strict-origin">',1)
 
 if __name__=='__main__':
