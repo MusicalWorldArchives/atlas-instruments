@@ -1,0 +1,27 @@
+name: Contrôler les liens
+# Ne modifie jamais le site. S'il y a un lien dangereux, ouvre un signalement, et GitHub envoie un courriel.
+on:
+  workflow_dispatch:
+  schedule: [{cron: '17 6 * * 1'}]
+permissions: {contents: read, issues: write}
+concurrency: {group: liens}
+jobs:
+  liens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - id: controle
+        run: |
+          if python3 outils/verifier_liens.py; then echo "alerte=non" >> "$GITHUB_OUTPUT"
+          elif [ -f rapport-liens.md ]; then echo "alerte=oui" >> "$GITHUB_OUTPUT"
+          else exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with: {name: rapport-liens, path: rapport-liens.md}
+      - if: steps.controle.outputs.alerte == 'oui'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          head -c 60000 rapport-liens.md > corps.md
+          n=$(gh issue list --state open --search "Liens dangereux in:title" --json number -q '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file corps.md
+          else gh issue create --title "Liens dangereux trouvés sur le site" --body-file corps.md --assignee "${{ github.repository_owner }}"; fi
