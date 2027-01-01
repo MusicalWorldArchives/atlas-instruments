@@ -476,7 +476,7 @@ body.encre:not(.explore):not(.dedans) header::before{display:none}
 /* accueil d'après « easylog hero » : toutes les tailles sont en pixels de maquette (--u) */
 :root{--u:min(100vw / 1440,100svh / 760);--sur:env(safe-area-inset-top);--barre:110px;--encre:#17242b;--action:#ffd84a}
 @media(max-width:1023px){:root{--u:min(100vw / 415,100svh / 760)}}
-html,body{background:#120b0a!important}
+html,body{background:#16222e!important}html:has(body.chezlui),body.chezlui,body:not(.pret){background:#120b0a!important}
 #umbra{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:4;background:#0e0807;transition:opacity .35s}body.pret:not(.chezlui) #umbra{opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}body.explore #scene,body.explore #voile{visibility:visible}body:not(.explore) #scene,body:not(.explore) #voile{visibility:hidden}body:not(.revele) #onglets{opacity:0}
 #ouverture,#ciel,#encre,#voies,.saut:not(:focus){display:none!important}
 #scene{position:fixed;inset:0;z-index:0;overflow:hidden;background:radial-gradient(ellipse 100% 100% at 50% 100%,#c8e6ff,#a3cae6 27.5%,#7eadcd 55%,#5799cf 77.5%,#3085d2);padding:0;border:0;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
@@ -582,7 +582,7 @@ body:has(#fiche.ouvert) header #retour{display:none!important}
 /* halo qui suit la souris, d'après « Magic Card » de Magic UI */
 @media(hover:hover){#famille .oeuvre .vue::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;padding:3px;background:radial-gradient(190px circle at var(--mx,50%) var(--my,50%),var(--ink),color-mix(in srgb,var(--ink) 20%,transparent) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 #famille .oeuvre:hover .vue::after{opacity:1}}
-</style></head><body><iframe id="umbra" src="ouverture/index.html?v=6657f8a8" title="Accueil : les instruments méconnus du monde"></iframe>
+</style></head><body><iframe id="umbra" src="ouverture/index.html?v=639402cb" title="Accueil : les instruments méconnus du monde"></iframe>
 <div id="ouverture"><div id="tirages"></div><h2>Les instruments méconnus<br>de notre monde</h2><button id="passer">Passer l’introduction</button></div>
 <a class="saut" href="#conts">Choisir un continent</a><canvas id="ciel"></canvas><canvas id="encre" aria-hidden="true"></canvas><div id="g"></div>
 <header><button id="marque">Les instruments méconnus</button><button id="retour">Retour</button><nav><button data-f="cordes">Cordes</button><button data-f="vents">Vents</button><button data-f="percussions">Percussions</button><button id="hasard">Au hasard</button></nav><div class="ch"><input id="q" name="recherche" placeholder="Chercher" autocomplete="off" aria-label="Chercher un instrument ou un pays"><div id="res"></div></div></header>
@@ -934,7 +934,7 @@ function couleurs(id){return cache[id]||(cache[id]=new Promise(ok=>{const defaut
   if(fonds.length<2)fonds.push(fonds[0].map(v=>v*.55));
   ok(fonds.map(f=>{let e=tous.filter(v=>v!==f).sort((a,b)=>contr(b,f)-contr(a,f))[0];if(!e||contr(e,f)<3.5){const cl=[255,248,238],fo=[14,12,12];e=contr(cl,f)>=contr(fo,f)?cl:fo}return[f,e]}))};
  i.src=FLAGS[id]}))}
-const peint=(o,p)=>{o.style.setProperty('--bg',hex(p[0]));o.style.setProperty('--ink',hex(p[1]))};
+window.COULEURS=couleurs;const peint=(o,p)=>{o.style.setProperty('--bg',hex(p[0]));o.style.setProperty('--ink',hex(p[1]))};
 const avant=ouvrir;
 let dernier=null;
 ouvrir=p=>{const o=$('#pays');avant(p);dernier=p.id;
@@ -1919,18 +1919,24 @@ let elU=null;function derriereU(x,z){const d=fen().document,b=z.y,h=z.y+z.h;elU=
 const tel=innerWidth<900;let passeU=0;
 function poserU(){const w=fen();if(!w||!w.document||!w.document.querySelector('.foot'))return setTimeout(poserU,60);w.document.documentElement.style.setProperty('--barre',getComputedStyle(document.documentElement).getPropertyValue('--barre'));
  w.APRES=()=>{if(B.classList.contains('revele')&&++passeU%(tel?5:3)===0)try{BARRE.source(derriereU)}catch(e){}}}
-window.ATLAS={pays:c=>P[c]&&plonger(P[c]),fiche:s=>{const f=L.find(f=>f.s===s);f&&fiche(f)},hasard:()=>$('#hasard').click(),onglet:i=>BARRE.bouton(i).click(),credits:()=>famille('credits'),
+// la Terre de l'accueil : numéro de pays en chaque point, frontières, couleur de la page de chaque pays
+const GLOBE={ID,IW,IH,pays:F.map((f,i)=>{const p=P[f.id];return p&&p.lat!=null&&{c:p.id,n:p.n,k:p.l.length,lat:p.lat,lng:p.lng,a:AIRE.get(p)||.1,d:FLAGS[p.id]||'',i:i+1,z:JSON.stringify(f.geometry).length}}).filter(Boolean).sort((a,b)=>b.z-a.z),couleur:c=>COULEURS(c).then(l=>l[0].map(v=>v.map(Math.round))),
+ traits(){const c=el('canvas');c.width=IW;c.height=IH;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,IW,IH);x.strokeStyle='#fff';x.lineWidth=2.2;x.lineJoin='round';x.beginPath();d3.geoPath(d3.geoEquirectangular().scale(IW/(2*Math.PI)).translate([IW/2,IH/2]),x)({type:'FeatureCollection',features:F.filter(f=>f.geometry.type!=='Point')});x.stroke();
+  // les pays minuscules reçoivent un petit cercle, pour être vus et touchés comme les autres
+  for(const[p,a]of AIRE)if(a<.74){const X=(p.lng+180)/360*IW,Y=(90-p.lat)/180*IH;x.beginPath();x.ellipse(X,Y,9/Math.max(.2,Math.cos(p.lat*RAD)),9,0,0,7);x.stroke()}return c}};
+window.ATLAS={pays:c=>P[c]&&plonger(P[c]),fiche:s=>{const f=L.find(f=>f.s===s);f&&fiche(f)},hasard:()=>$('#hasard').click(),onglet:i=>BARRE.bouton(i).click(),credits:()=>famille('credits'),globe:()=>GLOBE,
  entree(){B.classList.add('revele');if(!doux)BARRE.nav.animate([{opacity:0,transform:'translateY(24px)',filter:'blur(8px)'},{opacity:1,transform:'none',filter:'none'}],{duration:900,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'})}};
-for(const k in ATLAS){const f=ATLAS[k];if(k!=='entree')ATLAS[k]=v=>{window.focus();f(v)}}
+for(const k in ATLAS){const f=ATLAS[k];if(k!=='entree'&&k!=='globe')ATLAS[k]=v=>{window.focus();f(v)}}
 B.classList.add('pret');poserU();
 window.SCENE=(t,dt)=>{const c=B.classList,dedans=c.contains('dedans'),menu=c.contains('menu'),expl=mode==='explore',libreU=!dedans&&!expl;tour++;
- const w=fen();if(w){const pause=!libreU||menu||document.hidden||ouvertP('#cartel');if(pause&&!w.PAUSE&&w.TAIRE)w.TAIRE();w.PAUSE=pause;c.toggle('chezlui',libreU&&!c.contains('vol'))}
+ const w=fen();if(w){const pause=!libreU||menu||document.hidden||ouvertP('#cartel');if(pause&&!w.PAUSE&&w.TAIRE)w.TAIRE();w.PAUSE=pause;c.toggle('chezlui',libreU)}
  if(!c.contains('revele')&&!libreU)c.add('revele');
  const ong=menu?4:ouvertP('#famille')&&dedans?location.hash==='#ecouter'?3:2:expl?1:0;
  if(dedans?tour%20===0:(expl||menu)&&tour%(menu?8:3)===0)BARRE.source(derriere);BARRE.pas(performance.now()/1000,ong)};
 addEventListener('resize',()=>setTimeout(poserU,50));
-window.SCENE_ENTRER=p=>{if(mode==='explore'){photoDe(p,true);return 1000}return 260};
-window.SCENE_RETOUR=()=>{};
+window.SCENE_ENTRER=p=>{if(mode==='explore'){photoDe(p,true);return 1000}
+ const d=fen()&&fen().PLONGER&&fen().PLONGER(p.id);if(d)return d;cadreU.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.22)',opacity:0}],{duration:820,easing:'cubic-bezier(.5,0,.8,.4)'});return 760};
+window.SCENE_RETOUR=()=>{if(mode!=='explore'&&fen()&&fen().RETOUR)fen().RETOUR()};
 {const f0=explorer;explorer=(...a)=>{if(!montre)photoDe(file[0]);return f0(...a)}}
 
 // --- la feuille « Chercher » : recherche, familles, continents
