@@ -7,7 +7,7 @@ const adresse=m=>m[2]?`https://creativecommons.org/licenses/${m[2].toLowerCase()
 const relier=zone=>{const w=document.createTreeWalker(zone,NodeFilter.SHOW_TEXT),l=[];
  while(w.nextNode()){const p=w.currentNode.parentElement;if(p&&!p.closest('a,button')&&p.closest('figcaption,small,.note2,.credits,.cr')&&MOTIF.test(w.currentNode.data))l.push(w.currentNode)}
  l.forEach(n=>{for(let m;(m=MOTIF.exec(n.data));){const r=n.splitText(m.index),s=r.splitText(m[0].length),a=document.createElement('a');a.href=adresse(m);a.target='_blank';a.rel='noopener license';a.textContent=m[0];r.replaceWith(a);n=s}})};
-for(const id of['fiche','famille','cartel']){const z=document.getElementById(id);if(!z)continue;
+for(const id of['fiche','famille']){const z=document.getElementById(id);if(!z)continue;
  const passer=()=>{relier(z);if(id==='famille'){const c=z.querySelector('.credits');if(c&&!z.querySelector('.legal'))c.before(acces())}};
  passer();new MutationObserver(passer).observe(z,{childList:true,subtree:true})}
 })();
