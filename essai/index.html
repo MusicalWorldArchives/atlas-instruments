@@ -583,6 +583,7 @@ body:not(.revele) #voyage #pied,body:not(.revele) #voyage .cre,body:not(.revele)
 #famille,#famille h2,#famille h3,#famille p,#famille button,#famille input,#famille small,#famille b,#famille span,#famille li{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif!important}#famille .geant{font-weight:700!important;font-size:clamp(34px,5vw,56px)!important;letter-spacing:-.025em!important;line-height:1.1!important;text-transform:none!important}
 #menu .mp>button:nth-child(2){font-size:11px!important;text-decoration:none!important;opacity:.75;min-width:44px}
 #fiche .chap{height:auto!important}
+img.vite{transition:none!important}.fp img{transition-duration:.25s!important}#cv img{transition:opacity .25s}#cv img.vite{transition:none!important}
 /* dessins des familles (hairline) : traits à la couleur du texte, pleins à la couleur du fond */
 #famille .dessin{--hairline-plate:var(--bg);--hairline-hi:var(--ink);--hairline-edge:color-mix(in srgb,var(--ink) 82%,var(--bg));--hairline-mid:color-mix(in srgb,var(--ink) 55%,var(--bg));--hairline-lo:color-mix(in srgb,var(--ink) 38%,var(--bg));--hairline-stroke:1.25;width:min(500px,96vw);margin:-52px auto -58px;z-index:0;cursor:pointer}
 /* halo qui suit la souris, d'après « Magic Card » de Magic UI */
@@ -626,9 +627,17 @@ const vedettes=pays.filter(p=>p.l.filter(f=>f.i).length>=3).slice(0,5);
 
 // Soie : le drapeau du pays ondule en grand derrière son nom.
 const soie={montrer(){},cacher(){}};
-function photo(f,grand){const m=el('img');m.alt=f.n;m.decoding='async';m.loading='lazy';m.src=(grand&&f.g)||f.i;m.onload=()=>m.classList.add('la');
- m.onerror=()=>{if(grand&&m.src!==f.i)m.src=f.i;else m.replaceWith(el('span','sans',f.n))};return m}
-function vignette(f,cls){const b=el('button',cls),v=el('span','vue');v.append(f.i?photo(f):el('span','sans vide-photo','Pas encore de photo'));b.append(v,el('b',null,f.n),el('small',null,f.t||''));b.onclick=()=>cartel(f,b);return b}
+function photo(f,grand){const m=el('img'),G=(grand&&f.g)||f.i;m.alt=f.n;m.decoding='async';
+ const montre=()=>{m.classList.add('la');VUES.add(m.src)},rate=()=>m.replaceWith(el('span','sans',f.n));
+ if(!grand||grand==='seule'){if(!grand)m.loading='lazy';else if(AVANCE.get(G)?.complete){m.decoding='sync';m.classList.add('vite','la')}m.onload=montre;m.onerror=()=>{if(grand&&m.src!==f.i)m.src=f.i;else rate()};m.src=G;return m}
+ m.fetchPriority='high';const vite=u=>{if(VUES.has(u)){m.decoding='sync';m.classList.add('vite','la')}};m.onload=montre;
+ const pret=AVANCE.get(G);if(!f.i||G===f.i||VUES.has(G)||pret&&pret.complete&&pret.naturalWidth){if(pret&&pret.complete)VUES.add(G);m.onerror=()=>{if(f.i&&m.src!==f.i)m.src=f.i;else rate()};vite(new URL(G,location).href);vite(G);m.src=G;return m}
+ let petite=true;m.onerror=()=>{if(petite){petite=false;m.src=G}else rate()};vite(new URL(f.i,location).href);m.src=f.i;
+ const g=precharge(f),pose=()=>{const ok=()=>{if(!petite)return;petite=false;m.decoding='sync';m.classList.add('vite');m.src=G};g.decode?g.decode().then(ok,ok):ok()};g.complete&&g.naturalWidth?pose():g.addEventListener('load',pose,{once:true});return m}
+// Une photo déjà vue s'affiche aussitôt. En grand : la petite, déjà sur l'écran d'avant, tient la place pendant que la grande arrive, puis la grande la remplace sans clignoter.
+const VUES=new Set(),AVANCE=new Map();
+function precharge(f){const u=f&&(f.g||f.i);if(!u)return null;let g=AVANCE.get(u);if(!g){g=new Image();g.decoding='async';g.fetchPriority='high';g.addEventListener('load',()=>VUES.add(u));g.addEventListener('error',()=>AVANCE.delete(u));g.src=u;AVANCE.set(u,g);if(AVANCE.size>16)AVANCE.delete(AVANCE.keys().next().value)}return g}
+function vignette(f,cls){const b=el('button',cls),v=el('span','vue');v.append(f.i?photo(f):el('span','sans vide-photo','Pas encore de photo'));b.append(v,el('b',null,f.n),el('small',null,f.t||''));b.addEventListener('pointerdown',()=>precharge(f),{passive:true});b.onclick=()=>cartel(f,b);return b}
 
 // Les pays s'atteignent aussi par continent : une bande horizontale, jamais une colonne.
 let vue=null,mode='horizon',choix=null;
@@ -697,12 +706,12 @@ function lever(dt){[survol?null:actif,survol].forEach((f,i)=>{const l=LEVE[i];if
  else if(f&&(Math.abs(l.x-1)>.003||Math.abs(l.v)>.01)){doux?l.x=1:ressort(l,1,dt,12);sale=true}})}
 const CREME='255,246,230';
 // chaque pays porte la couleur de sa page, tirée de son drapeau ; elles arrivent en fondu à la première ouverture
-const TON=new Map(),VIF=new Map(),BANDES=new Map();let tons=false;
+const TON=new Map(),VIF=new Map();let tons=false;
 // même teinte que le drapeau, mais adoucie comme sur un atlas imprimé ; la couleur vive est gardée pour le pays choisi
 const lin=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4,del=v=>Math.round(255*Math.max(0,Math.min(1,v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055)));
 const versLab=c=>{const[r,g,b]=c.map(lin),l=Math.cbrt(.4122*r+.5363*g+.0515*b),m=Math.cbrt(.2119*r+.6807*g+.1074*b),n=Math.cbrt(.0883*r+.2817*g+.63*b);return[.2105*l+.7936*m-.0041*n,1.978*l-2.4286*m+.4506*n,.0259*l+.7828*m-.8087*n]};
 const deLab=(L,a,b)=>{const l=(L+.3963*a+.2158*b)**3,m=(L-.1056*a-.0639*b)**3,n=(L-.0895*a-1.2915*b)**3;return[4.0767*l-3.3077*m+.231*n,-1.2685*l+2.6098*m-.3413*n,-.0042*l-.7034*m+1.7076*n].map(del)};
-function colorier(){if(tons)return;tons=true;const l=TERRES.filter(t=>t.p);(async()=>{for(let i=0;i<l.length;i+=12){await Promise.all(l.slice(i,i+12).map(async(t,k)=>{const cs=(await COULEURS(t.p.id)).map(c=>c[0]);VIF.set(t.p.id,cs[0].map(Math.round));BANDES.set(t.p.id,cs.slice(0,3));
+function colorier(){if(tons)return;tons=true;const l=TERRES.filter(t=>t.p);(async()=>{for(let i=0;i<l.length;i+=12){await Promise.all(l.slice(i,i+12).map(async(t,k)=>{const cs=(await COULEURS(t.p.id)).map(c=>c[0]);VIF.set(t.p.id,cs[0].map(Math.round));
   const o=cs.map(versLab),q=o.find(c=>Math.hypot(c[1],c[2])>.05)||o[0],n=Math.hypot(q[1],q[2]),d=n>.02?Math.min(n,.088)/n:0;TON.set(t.p.id,deLab(.585+((i+k)*7%5)*.022,q[1]*d+.006,q[2]*d+.012))}));if(i+12>=l.length||i%48===0)TAMP.ok=false;sale=true;await new Promise(r=>setTimeout(r,0))}})()}
 const estPoint=t=>t.mini&&(t.g[2]-t.g[0])*C.s<17;
 // La carte du monde, préparée à l'avance (relief et fonds marins réels) : une image d'ensemble, puis des morceaux très fins chargés seulement là où l'on regarde de près.
@@ -771,9 +780,9 @@ const bulle=$('#bulle'),compte=p=>p.l.length+(p.l.length>1?' instruments':' inst
 function viser(f){if(f===survol)return;survol=f;boite.style.cursor=f?'pointer':'grab';sale=true;if(!f){bulle.classList.remove('vu');return}nommer(bulle,P[f.id]);bulle.classList.add('vu')}
 const carte=el('div');carte.id='carte';carte.setAttribute('aria-live','polite');document.body.append(carte);let pris=null;
 function zoomPour(p,part=.34){const t=p.t,c=cadre();return Math.max(1,Math.min(ZMAX,Math.min(W*part/Math.max(.8,t.g[2]-t.g[0]),(c.bas-c.haut)*part/Math.max(.8,t.g[3]-t.g[1]))/c.base))}
-function prendre(p,voisins=[]){pris=p;sale=true;document.body.classList.toggle('pointe',!!p);if(!p){carte.classList.remove('vu');return}vue=p;libre=false;zoom=Math.max(zoom,Math.min(9,zoomPour(p)));window.PASSAGE&&PASSAGE.grande(p);
+function prendre(p,voisins=[]){pris=p;sale=true;document.body.classList.toggle('pointe',!!p);if(!p){carte.classList.remove('vu');return}vue=p;libre=false;zoom=Math.max(zoom,Math.min(9,zoomPour(p)));window.PASSAGE&&PASSAGE.grande(p);precharge(p.l.find(f=>f.i));
  carte.textContent='';const h=el('div','qui'),e=el('button','plein','Entrer');nommer(h,p);e.onclick=()=>plonger(p);const x=el('button','fer');x.setAttribute('aria-label','Fermer');x.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>';x.onclick=()=>{prendre(null);if(vue===p)vue=null;libre=true};carte.append(h,e,x);COULEURS(p.id).then(([[f,t]])=>{e.style.background=`rgb(${f.map(Math.round)})`;e.style.color=`rgb(${t.map(Math.round)})`});
- const ph=p.l.filter(f=>f.i).slice(0,4);if(ph.length){const d=el('div','apercu');for(const f of ph){const b=el('button');b.append(photo(f),el('span',null,f.n));b.onclick=()=>cartel(f,b);d.append(b)}carte.append(d)}
+ const ph=p.l.filter(f=>f.i).slice(0,4);if(ph.length){const d=el('div','apercu');for(const f of ph){const b=el('button');b.append(photo(f),el('span',null,f.n));b.addEventListener('pointerdown',()=>precharge(f),{passive:true});b.onclick=()=>cartel(f,b);d.append(b)}carte.append(d)}
  const l=voisins.filter(q=>q!==p).slice(0,5);if(l.length){const d=el('div','pres');d.append(el('span',null,'Ou juste à côté :'));for(const q of l){const b=el('button',null,q.n);b.onclick=()=>prendre(q,[p,...l]);d.append(b)}carte.append(d)}carte.classList.add('vu')}
 function zoomer(k,x=W/2,y=cadre().my){if(mode!=='explore')return;const z=Math.max(1,Math.min(ZMAX,zoom*k));if(z===zoom)return;const a=monde(x,y);zoom=z;C.s=cadre().base*z;V.s=0;const b=monde(x,y);C.x+=a[0]-b[0];C.y+=a[1]-b[1];borner();libre=true;sale=true}
 const zb=el('div');zb.id='zoom';for(const[t,n,k]of[['+','Zoomer',1.7],['−','Dézoomer',1/1.7]]){const b=el('button',null,t);b.setAttribute('aria-label',n);b.onclick=()=>{zoom=Math.max(1,Math.min(ZMAX,zoom*k));if(!pris||k<1)libre=true;sale=true};zb.append(b)}
@@ -850,7 +859,7 @@ function ouvrir(p){const o=$('#pays');o.textContent='';o.scrollTop=0;
  const avec=p.l.filter(f=>f.i),tete=avec[0]||p.l[0];
  const h=el('section','affiche');const fond=el('div','halo');if(tete.i)fond.style.backgroundImage=`url("${tete.i}")`;
  const nom=el('h2','geant');[...p.n].forEach((c,i)=>{const s=el('span','l',c===' '?'\u00a0':c);s.style.animationDelay=350+i*50+'ms';nom.append(s)});if(p.n.length>7)nom.style.fontSize=`min(${(118/p.n.length).toFixed(1)}vw,34vh)`;
- const obj=el('button','objet');obj.append(tete.i?photo(tete,true):el('span','sans',tete.n));obj.onclick=()=>cartel(tete,obj);
+ const obj=el('button','objet');obj.append(tete.i?photo(tete,'seule'):el('span','sans',tete.n));obj.onclick=()=>cartel(tete,obj);
  const leg=el('div','texte premier');const voir=el('button','plus','Découvrir');voir.onclick=()=>cartel(tete,obj);leg.append(el('h3',null,tete.n),el('p',null,tete.t||''),voir);
  h.append(fond,nom,obj,leg,el('div','bas',p.l.length>1?p.l.length+' instruments. Faites défiler.':'1 instrument'));o.append(h);
  avec.slice(1,6).forEach((f,i)=>{const s=el('section','piece'+(i%2?' droite':''));const i1=el('button','grande');i1.append(photo(f,true));i1.onclick=()=>cartel(f,i1);
@@ -890,7 +899,7 @@ function lecteur(s,i){const bloc=el('figure','son');const a=el('audio');a.contro
  const l=el('figcaption');l.append(el('b',null,s.e),el('span',null,s.t));const p=el('small',null,s.pr+'. '+s.c+'. ');p.append(lien(s.p,/wikimedia/.test(s.p)?'Fichier sur Wikimedia Commons':/freesound/.test(s.p)?'Source sur Freesound':/github/.test(s.p)?'Collection d’origine sur GitHub':'Source de l’enregistrement'));
  const src=a.querySelector('source:last-of-type');if(src)src.addEventListener('error',()=>a.replaceWith(el('p','vide','Ce son ne se charge pas. Vérifiez la connexion ou ouvrez le fichier avec le lien ci-dessous.')));a.setAttribute('aria-label','Écouter : '+s.t);
  bloc.append(l,a,p);return bloc}
-function fiche(f,sansHisto){const vu=$('#cartel').classList.contains('ouvert')&&$('#cv img');const de0=vu&&vu.getBoundingClientRect();fermer();const o=$('#fiche'),d=f.d;o.textContent='';o.scrollTop=0;
+function fiche(f,sansHisto){precharge(f);const vu=$('#cartel').classList.contains('ouvert')&&$('#cv img');const de0=vu&&vu.getBoundingClientRect();fermer();const o=$('#fiche'),d=f.d;o.textContent='';o.scrollTop=0;
  if(!sansHisto)history.pushState({fiche:f.s,sous:history.state},'','#'+f.s);
  const ret=el('button','plus','Retour');ret.onclick=()=>history.back();
  const tete=el('div','ft');const ph=el('figure','fp');if(f.i){ph.append(photo(f,true));const c=el('figcaption');if(d.ip){c.append('Photo : '+f.cr+'. ',lien(d.ip[0],d.ip[2]||'Wikimedia Commons'));if(d.pn)c.append('. '+d.pn)}ph.append(c)}else ph.append(el('span','sans',f.n));
@@ -1883,7 +1892,7 @@ const BARRE=(()=>{const P0='fill="none" stroke="currentColor" stroke-width="1.9"
  let vu=0;nav.addEventListener('pointerup',()=>vu=performance.now(),true);BT.forEach((b,i)=>b.addEventListener('click',e=>{e.stopPropagation();if(performance.now()-vu>600&&aller)aller(i)}));
  BT[0].setAttribute('aria-current','page');addEventListener('resize',taille);document.fonts&&document.fonts.ready.then(()=>nav.isConnected&&taille());
  return{nav,taille,source(){},pas,brancher:f=>aller=f,bouton:i=>BT[i]}})();
-;(()=>{ // entrer dans un pays : on traverse sa photo, puis une porte à la forme du pays, creusée dans ses couleurs, et sa page apparaît au fond
+;(()=>{ // entrer dans un pays : on traverse sa photo, puis elle s'écarte et le premier instrument arrive du fond
 const cv=el('canvas');cv.id='passage';cv.setAttribute('aria-hidden','true');document.body.append(cv);const x=cv.getContext('2d');let fini=null,rq=0,d=1;
 const lisse=t=>t<=0?0:t>=1?1:t*t*(3-2*t),ent=t=>t<=0?0:t>=1?1:t*t*t*.35+t*t*.65,mel=(a,b,t)=>a+(b-a)*t;
 // la forme du pays, ramenée à son point le plus intérieur : c'est par là que l'on passe
@@ -1900,10 +1909,10 @@ function stop(){cancelAnimationFrame(rq);rq=0;cv.classList.remove('la');document
 // « de » : l'image et les mots affichés sur l'accueil, ou rien si l'on part de la carte
 function lancer(p,de){stop();const carteLa=mode==='explore'&&PLI.ouverte&&!ONDE,im=de&&de.im||bonne(grande(p))||imageDe(p);if(!im)return false;
  const W=innerWidth,H=innerHeight;d=Math.min(W<900?2:1.5,devicePixelRatio||1);cv.width=Math.round(W*d);cv.height=Math.round(H*d);
- const F=forme(p),cx=W/2,cy=H*.46,coin=Math.hypot(W/2,H*.56),A=carteLa?.46:0,T=carteLa?1.06:.86,T1=carteLa?.4:.16,V=VIF.get(p.id)||[200,80,40],BA=BANDES.get(p.id)||[V];
+ const F=forme(p),cx=W/2,cy=H*.46,coin=Math.hypot(W/2,H*.56),A=carteLa?.46:0,T=carteLa?1.14:.94,T1=carteLa?.54:.26,V=VIF.get(p.id)||[200,80,40];
  if(carteLa){const v=LEVE.map(l=>[l.f,l.x]);LEVE.forEach(l=>{l.f=null;l.x=0});dessiner();sale=false}
  const e0=carteLa?ecran(F.X,F.Y):[cx,cy],s0=carteLa?Math.max(F.u*C.s*1.07,34/Math.max(F.g[2]-F.g[0],F.g[3]-F.g[1])):0,sA=coin*1.12,g=p.t&&p.t.g,
-  sH0=Math.min(W,H)*.09/Math.max(F.g[2]-F.g[0],F.g[3]-F.g[1])*2,sH1=coin*1.5,fond=carteLa?toileT:null;
+  fond=carteLa?toileT:null;
  const couvre=(l,t,w,h,z=1)=>{const r=Math.max(w/im.naturalWidth,h/im.naturalHeight)*z,a=im.naturalWidth*r,b=im.naturalHeight*r;x.drawImage(im,l+(w-a)/2,t+(h-b)/2,a,b)};
  const pose=(s,X,Y)=>x.setTransform(d*s,0,0,d*s,X*d,Y*d),ecr=()=>x.setTransform(d,0,0,d,0,0);
  function peint(t){ecr();x.globalCompositeOperation='source-over';x.globalAlpha=1;
@@ -1916,13 +1925,13 @@ function lancer(p,de){stop();const carteLa=mode==='explore'&&PLI.ouverte&&!ONDE,
   // 2. la photo avance, ses mots passent de chaque côté de nous
   const v=(t-A)/(T-A),z=1+.95*ent(v)+.08*v;x.fillStyle='#120d09';x.fillRect(0,0,W,H);couvre(0,0,W,H,(carteLa?1.04:1)*z);
   if(de&&de.mots&&v<.5){const w=v/.5,q=1+2.4*ent(w);x.globalAlpha=Math.max(0,1-w*1.15);x.fillStyle='#fff8ec';x.textBaseline='alphabetic';x.textAlign='left';for(const m of de.mots){x.setTransform(d*q,0,0,d*q,(cx-cx*q)*d,(cy-cy*q)*d);x.font=m.f;x.fillText(m.t,m.x,m.y)}x.globalAlpha=1;ecr()}
-  // 3. la porte : la forme du pays s'ouvre au fond, avec l'épaisseur de ses couleurs
-  if(t>T1){const u=Math.min(1,(t-T1)/(T-T1)),k=lisse(u)*.55+u*.45,s=sH0*Math.pow(sH1/sH0,k)*Math.min(1,.15+u*7),n=12,pr=.34*(1-u*.35);
-   x.globalAlpha=Math.min(.5,u*2);for(const o of[13,9,5]){pose(s,cx,cy+3);x.lineWidth=2*o/s;x.lineJoin='round';x.strokeStyle='rgba(8,5,3,.15)';x.stroke(F.m)}x.globalAlpha=1;
-   for(let i=0;i<=n;i++){const q=i/n;pose(s*(1-pr*q),cx,cy);if(i===n){x.globalCompositeOperation='destination-out';x.fillStyle='#000'}else {const j=i*BA.length/n,c=BA[Math.min(BA.length-1,j|0)],o=1.04-.3*q-.22*(j%1);x.fillStyle=`rgb(${c.map(c=>Math.min(255,c*o+10)|0)})`}x.fill(F.m)}x.globalCompositeOperation='source-over';
-   pose(s,cx,cy);x.lineWidth=2.2/s;x.strokeStyle=`rgba(255,250,240,${.95*(1-u)})`;x.stroke(F.m)}}
+  // 3. la photo s'écarte devant nous et laisse place au premier instrument, qui arrive du fond
+  if(t>T1){const u=Math.min(1,(t-T1)/(T-T1)),r=coin*1.75*Math.pow(u,1.7)+u*40,[a,b]=but(),g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,'#000');g.addColorStop(.62,'#000');g.addColorStop(.82,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');x.globalCompositeOperation='destination-out';x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over'}}
+ // le premier instrument : sa place est celle qu'il a sur la page du pays
+ let place=null;const but=()=>{if(!place){const o=$('#pays .objet');place=o?[o.offsetLeft+o.offsetWidth/2,o.offsetTop+o.offsetHeight/2]:[cx,cy]}return place};
+ const arrive=()=>{const o=$('#pays .objet');if(!o)return;o.style.animation='none';o.animate([{transform:'scale(.16)',opacity:0},{opacity:1,offset:.22},{transform:'none',opacity:1}],{duration:(T-T1)*1000+260,easing:'cubic-bezier(.22,.7,.2,1)'})};
  cv.classList.add('la');document.body.classList.add('passe');window.PASSAGE.actif=true;$('#pays').classList.add('attend');peint(0);
- let t0=0,av=0,t=0,lev=false;const pas=q=>{if(!av){av=q;rq=requestAnimationFrame(pas);return}t+=Math.min(.034,(q-av)/1000);av=q;if(!lev&&t>T1+.05){lev=true;$('#pays').classList.remove('attend')}if(t>=T){stop();return}peint(t);rq=requestAnimationFrame(pas)};rq=requestAnimationFrame(pas);return true}
+ let t0=0,av=0,t=0,lev=false;const pas=q=>{if(!av){av=q;rq=requestAnimationFrame(pas);return}t+=Math.min(.034,(q-av)/1000);av=q;if(!lev&&t>T1){lev=true;$('#pays').classList.remove('attend');arrive()}if(t>=T){stop();return}peint(t);rq=requestAnimationFrame(pas)};rq=requestAnimationFrame(pas);return true}
 window.PASSAGE={lancer,stop,grande,forme,actif:false,source:null}})();
 ;(()=>{ // accueil : un voyage en photos, et la barre d'onglets en verre
 const acc=$('.accueil'),B=document.body,n2=n=>n.toLocaleString('fr-FR');B.classList.add('encre');
@@ -1958,7 +1967,7 @@ function piste(f){const q=f.d.so[0];deb=q.de||0;fin=q.fi||0;son.src=q.u||q.o;if(
 function lancer(){const f=insDe(ici());if(!f)return;if(son.dataset.s!==f.s){piste(f);son.dataset.s=f.s}son.volume=1;const r=son.play();VO.classList.add('sonne');r&&r.catch(e=>{if(e.name!=='AbortError')VO.classList.remove('sonne')})}
 jouer.onclick=()=>{toucheA();if(son.paused){voulu=true;lancer()}else{voulu=false;taire()}};
 son.ontimeupdate=()=>{const e=(fin||son.duration||1)-deb;arc.style.strokeDashoffset=1-Math.min(1,Math.max(0,(son.currentTime-deb)/e));if(fin&&son.currentTime>=fin)son.onended()};son.onended=()=>{taire();arc.style.strokeDashoffset=1;son.dataset.s=''};son.onerror=()=>VO.classList.remove('sonne');
-function pied(){const p=ici();if(p===pi)return;pi=p;taire();son.dataset.s='';arc.style.strokeDashoffset=1;const f=insDe(p);jouer.hidden=!f;inst.textContent='';const g=f||p.l.find(f=>f.i)||p.l[0];inst.append(el('b',null,g.n),el('small',null,f?'Son : '+(f.d.so[0].c||'').replace(/,? ?https?:\S+/,''):g.t||''));inst.setAttribute('aria-label','Ouvrir la fiche : '+g.n);inst.onclick=()=>{toucheA();fiche(g)};if(f)jouer.setAttribute('aria-label','Écouter : '+f.n);
+function pied(){const p=ici();if(p===pi)return;pi=p;taire();precharge(p.l.find(f=>f.i));son.dataset.s='';arc.style.strokeDashoffset=1;const f=insDe(p);jouer.hidden=!f;inst.textContent='';const g=f||p.l.find(f=>f.i)||p.l[0];inst.append(el('b',null,g.n),el('small',null,f?'Son : '+(f.d.so[0].c||'').replace(/,? ?https?:\S+/,''):g.t||''));inst.setAttribute('aria-label','Ouvrir la fiche : '+g.n);inst.onclick=()=>{toucheA();fiche(g)};if(f)jouer.setAttribute('aria-label','Écouter : '+f.n);
  if(!doux)inst.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:600,easing:'cubic-bezier(.16,1,.3,1)'});
  COULEURS(p.id).then(([[a,b]])=>{if(pi!==p)return;ent.style.background=`rgb(${a.map(Math.round)})`;ent.style.color=`rgb(${b.map(Math.round)})`});if(voulu)lancer()}
 const TI=el('h1');TI.id='titre';for(const l of['Les Instruments','Méconnus De','Notre Monde']){const s=el('span');s.append(el('i',null,l),' ');TI.append(s)}
