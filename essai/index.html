@@ -593,6 +593,25 @@ img.vite{transition:none!important}.fp img{transition-duration:.25s!important}#c
 /* halo qui suit la souris, d'après « Magic Card » de Magic UI */
 @media(hover:hover){#famille .oeuvre .vue::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;padding:3px;background:radial-gradient(190px circle at var(--mx,50%) var(--my,50%),var(--ink),color-mix(in srgb,var(--ink) 20%,transparent) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 #famille .oeuvre:hover .vue::after{opacity:1}}
+
+/* favoris : l'onglet en haut à droite et les étoiles */
+#mesfav{position:fixed;z-index:12;right:max(14px,calc(28*var(--u)));top:calc(14px + var(--sur));display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 17px 0 13px;border-radius:99px;background:#0b1119b8;color:#fff;font:500 15px/1 IN,sans-serif;cursor:pointer;transition:opacity .3s,visibility .3s,transform .16s cubic-bezier(.23,1,.32,1),background-color .2s}#mesfav:active{transform:scale(.96)}#mesfav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}#mesfav.a svg{fill:var(--action);stroke:var(--action)}#mesfav b{font:600 15px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif!important;letter-spacing:0;color:inherit;margin:0!important;padding:0}#mesfav b[hidden]{display:none}#mesfav[aria-current]{background:#fff6e6;color:#0b1119}#mesfav[aria-current] svg{fill:#0b1119;stroke:#0b1119}#mesfav:focus-visible,.etoile:focus-visible{outline:3px solid var(--action);outline-offset:2px}
+@media(hover:hover){#mesfav:hover{background:#0b1119e6}#mesfav[aria-current]:hover{background:#fff6e6}}
+body:not(.revele):not(.dedans) #mesfav,body.menu #mesfav,body.passe #mesfav,body.vol:not(.dedans) #mesfav,body:has(#cartel.ouvert) #mesfav{opacity:0;visibility:hidden}
+#voyage .cre{top:calc(60px + var(--sur))}#voyage .pau{top:calc(60px + var(--sur))}
+@media(min-width:900px){#mesfav{right:40px;top:24px}#voyage .cre{top:26px;right:calc(52px + var(--lf,120px))}#voyage .pau{top:26px;right:calc(102px + var(--lf,120px))}}
+@media(max-width:700px){body.explore #consigne{left:14px;right:auto;width:max-content;max-width:calc(100vw - 42px - var(--lf,120px));margin:0;text-align:left;text-wrap:pretty;font-size:14px;padding:9px 14px;border-radius:18px}}
+@media(min-width:900px){body.explore:not(.dedans) #zoom{top:92px}}
+.vgn{position:relative;min-width:0}.vgn>.ouvrir{display:block;width:100%;text-align:inherit}
+.etoile{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;cursor:pointer;color:inherit;flex:none;transition:transform .16s cubic-bezier(.23,1,.32,1)}.etoile:active{transform:scale(.9)}.etoile svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;transition:fill .15s}.etoile.mis svg{fill:currentColor}
+.vgn>.etoile{position:absolute;right:4px;top:4px;z-index:2;color:#fff!important}.vgn>.etoile::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#0b1119a6}.vgn>.etoile svg{position:relative;width:20px;height:20px;color:#fff!important}.vgn>.etoile.mis svg{fill:var(--action)!important;stroke:var(--action)!important}
+.etoile.large{display:inline-flex;align-items:center;gap:9px;width:auto;height:auto;min-height:44px;padding:0 18px 0 14px;border-radius:99px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);font:500 15px/1.1 IN,sans-serif}.etoile.large.mis{border-color:currentColor}
+#fiche .fi .etoile.large{margin:-4px 0 24px}
+#pays .texte .etoile{display:inline-grid;vertical-align:middle;margin-left:8px}
+#famille .piste{grid-template-columns:72px 1fr 44px 52px;gap:10px 8px}#famille .piste .titre{padding-left:6px}#famille .piste .etoile{color:var(--ink)}
+#menu .mres .mli{display:flex;align-items:center;gap:6px;border-bottom:1px solid #ffffff26}#menu .mres .mli>.ouvre-f{flex:1;min-width:0;border:0;align-items:center}#menu .mres .mli>.etoile{display:grid;place-items:center;place-content:center;width:44px;height:44px;min-height:44px;padding:0;border:0;margin-right:-10px}#menu .mres .mli>.etoile.mis svg{fill:var(--action);stroke:var(--action)}
+.videfav{display:grid;justify-items:center;gap:18px;text-align:center;padding:9vh 20px;color:var(--ink)}.videfav svg{width:60px;height:60px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round}.videfav p{font-size:19px;line-height:1.4;max-width:26ch;margin:0}#famille .videfav .plus{color:var(--ink);border-color:var(--ink);margin:0}
+@media(prefers-reduced-motion:reduce){#mesfav,.etoile{transition:none}}
 </style></head><body>
 <div id="ouverture"><div id="tirages"></div><h2>Les instruments méconnus<br>de notre monde</h2><button id="passer">Passer l’introduction</button></div>
 <a class="saut" href="#conts">Choisir un continent</a><canvas id="ciel"></canvas><canvas id="encre" aria-hidden="true"></canvas><div id="g"></div>
@@ -642,7 +661,33 @@ function photo(f,grand){const m=el('img'),G=(grand&&f.g)||f.i;m.alt=f.n;m.decodi
 // Une photo déjà vue s'affiche aussitôt. En grand : la petite, déjà sur l'écran d'avant, tient la place pendant que la grande arrive, puis la grande la remplace sans clignoter.
 const VUES=new Set(),AVANCE=new Map();
 function precharge(f){const u=f&&(f.g||f.i);if(!u)return null;let g=AVANCE.get(u);if(!g){g=new Image();g.decoding='async';g.fetchPriority='high';g.addEventListener('load',()=>VUES.add(u));g.addEventListener('error',()=>AVANCE.delete(u));g.src=u;AVANCE.set(u,g);if(AVANCE.size>16)AVANCE.delete(AVANCE.keys().next().value)}return g}
-function vignette(f,cls){const b=el('button',cls),v=el('span','vue');v.append(f.i?photo(f):el('span','sans vide-photo','Pas encore de photo'));b.append(v,el('b',null,f.n),el('small',null,f.t||''));b.addEventListener('pointerdown',()=>precharge(f),{passive:true});b.onclick=()=>cartel(f,b);return b}
+// Favoris : une étoile sur chaque instrument, un onglet en haut à droite. La liste reste dans le navigateur du visiteur, rien n'est envoyé.
+const FAVORIS=(()=>{const CLE='favoris',PAR=new Map(L.map(f=>[f.s,f]));let liste=[];
+ const lire=()=>{let a=[];try{a=JSON.parse(localStorage.getItem(CLE)||'[]')}catch(e){}if(!Array.isArray(a))a=[];
+  // une fiche renommée garde son étoile ; une fiche retirée de l'atlas disparaît de la liste
+  liste=[...new Set(a.map(s=>PAR.has(s)?s:DATA.V&&DATA.V[s]).filter(s=>PAR.has(s)))]};
+ const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(liste));return true}catch(e){return false}};lire();
+ const ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.300c.4 0 .75.22.93.58l2.200 4.460 4.930.72c.86.12 1.200 1.170.58 1.770l-3.560 3.480.84 4.900c.14.85-.75 1.500-1.510 1.100L12 18l-4.410 2.310c-.76.4-1.650-.25-1.510-1.100l.84-4.900-3.560-3.480c-.62-.6-.28-1.650.58-1.770l4.930-.72 2.200-4.460c.18-.36.53-.58.93-.58z"/></svg>';
+ const on=el('button');on.id='mesfav';on.type='button';const nb=el('b');on.innerHTML=ICO;on.append(el('span',null,'Favoris'),nb);
+ const dire=(b,f)=>{const o=liste.includes(f.s);b.classList.toggle('mis',o);b.setAttribute('aria-pressed',o);b.setAttribute('aria-label',(o?'Retirer des favoris : ':'Ajouter aux favoris : ')+f.n);b.title=o?'Retirer des favoris':'Ajouter aux favoris';const t=b.querySelector('span');if(t)t.textContent=o?'Dans vos favoris':'Ajouter aux favoris'};
+ const compter=()=>{nb.textContent=liste.length||'';nb.hidden=!liste.length;on.setAttribute('aria-label','Mes favoris'+(liste.length?', '+liste.length+(liste.length>1?' instruments':' instrument'):''));on.classList.toggle('a',!!liste.length);document.documentElement.style.setProperty('--lf',on.offsetWidth+'px')};
+ const revoir=()=>{document.querySelectorAll('.etoile').forEach(b=>dire(b,PAR.get(b.dataset.s)));compter()};
+ function basculer(f,b){lire();const mis=!liste.includes(f.s);liste=mis?[f.s,...liste]:liste.filter(s=>s!==f.s);const ok=garder();revoir();
+  if(!doux){b.firstChild.animate(mis?[{transform:'scale(.5)'},{transform:'scale(1.28)',offset:.45},{transform:'none'}]:[{transform:'scale(.8)'},{transform:'none'}],{duration:mis?420:180,easing:'cubic-bezier(.23,1,.32,1)'});if(mis)on.firstChild.animate([{transform:'none'},{transform:'scale(1.3) rotate(-14deg)',offset:.4},{transform:'none'}],{duration:460,delay:90,easing:'cubic-bezier(.23,1,.32,1)'})}
+  if(!ok){const p=$('#famille .avis-fav');p?p.hidden=false:0;on.title='Ce navigateur ne permet pas de garder les favoris après la visite.'}}
+ function etoile(f,nom){const b=el('button','etoile'+(nom?' large':''));b.type='button';b.dataset.s=f.s;b.innerHTML=ICO;if(nom)b.append(el('span'));dire(b,f);b.addEventListener('click',e=>{e.stopPropagation();basculer(f,b)});return b}
+ function page(s){fermer();if(!s)history[history.state&&history.state.fam?'replaceState':'pushState']({fam:'favoris'},'','#favoris');lire();compter();
+  const o=$('#famille'),gr=el('div','mur');o.textContent='';o.scrollTop=0;o.append(el('h2','geant','Favoris'));
+  if(liste.length){liste.forEach((k,i)=>{const f=PAR.get(k),v=vignette(f,'oeuvre');v.querySelector('small').textContent=f.n2[0]==='Pays non précisé'?f.sf:f.n2.join(', ');v.style.animationDelay=Math.min(i,14)*45+'ms';gr.append(v)});
+   o.append(el('p','info','Gardés sur cet appareil, dans ce navigateur. Touchez une étoile pour retirer un instrument.'),gr)}
+  else{const v=el('div','videfav');const b=el('button','plus','Voir les instruments');b.onclick=()=>famille('explorer');v.innerHTML=ICO;v.append(el('p',null,'Touchez l’étoile d’un instrument pour le retrouver ici.'),b);o.append(v)}
+  o.classList.add('ouvert');document.body.classList.add('dedans')}
+ function taireTout(){document.querySelectorAll('audio').forEach(a=>a.pause())}
+ on.onclick=()=>{if(location.hash==='#favoris'&&$('#famille').classList.contains('ouvert')&&!$('#fiche').classList.contains('ouvert')){$('#famille').scrollTo({top:0,behavior:doux?'auto':'smooth'});return}fermer();fermerFiche();famille('favoris')};
+ document.body.append(on);compter();document.fonts&&document.fonts.ready.then(compter);
+ addEventListener('storage',e=>{if(e.key===CLE||e.key===null){lire();revoir()}});
+ return{etoile,page:s=>{taireTout();page(s)},marque:o=>o?on.setAttribute('aria-current','page'):on.removeAttribute('aria-current')}})();
+function vignette(f,cls){const w=el('div','vgn '+cls),b=el('button','ouvrir'),v=el('span','vue');v.append(f.i?photo(f):el('span','sans vide-photo','Pas encore de photo'));b.append(v,el('b',null,f.n),el('small',null,f.t||''));b.addEventListener('pointerdown',()=>precharge(f),{passive:true});b.onclick=()=>cartel(f,b);w.append(b,FAVORIS.etoile(f));return w}
 
 // Les pays s'atteignent aussi par continent : une bande horizontale, jamais une colonne.
 let vue=null,mode='horizon',choix=null;
@@ -865,10 +910,10 @@ function ouvrir(p){const o=$('#pays');o.textContent='';o.scrollTop=0;
  const h=el('section','affiche');const fond=el('div','halo');if(tete.i)fond.style.backgroundImage=`url("${tete.i}")`;
  const nom=el('h2','geant');[...p.n].forEach((c,i)=>{const s=el('span','l',c===' '?'\u00a0':c);s.style.animationDelay=350+i*50+'ms';nom.append(s)});if(p.n.length>7)nom.style.fontSize=`min(${(118/p.n.length).toFixed(1)}vw,34vh)`;
  const obj=el('button','objet');obj.append(tete.i?photo(tete,'seule'):el('span','sans',tete.n));obj.onclick=()=>cartel(tete,obj);
- const leg=el('div','texte premier');const voir=el('button','plus','Découvrir');voir.onclick=()=>cartel(tete,obj);leg.append(el('h3',null,tete.n),el('p',null,tete.t||''),voir);
+ const leg=el('div','texte premier');const voir=el('button','plus','Découvrir');voir.onclick=()=>cartel(tete,obj);leg.append(el('h3',null,tete.n),el('p',null,tete.t||''),voir,FAVORIS.etoile(tete));
  h.append(fond,nom,obj,leg,el('div','bas',p.l.length>1?p.l.length+' instruments. Faites défiler.':'1 instrument'));o.append(h);
  avec.slice(1,6).forEach((f,i)=>{const s=el('section','piece'+(i%2?' droite':''));const i1=el('button','grande');i1.append(photo(f,true));i1.onclick=()=>cartel(f,i1);
-  const t=el('div','texte');const b=el('button','plus','Découvrir');b.onclick=()=>cartel(f,i1);t.append(el('h3',null,f.n),el('p',null,f.t||''),b);s.append(i1,t);o.append(s)});
+  const t=el('div','texte');const b=el('button','plus','Découvrir');b.onclick=()=>cartel(f,i1);t.append(el('h3',null,f.n),el('p',null,f.t||''),b,FAVORIS.etoile(f));s.append(i1,t);o.append(s)});
  const reste=[...avec.slice(6),...p.l.filter(f=>!f.i)];if(reste.length){const s=el('section','reste');s.append(el('h3',null,'Les autres instruments'));const gr=el('div','grille');reste.forEach(f=>gr.append(vignette(f,'tuile')));s.append(gr);o.append(s)}
  const fin=el('button','entrer retour','Retour');fin.onclick=retour;const pied=el('div','pied');pied.append(voisins(p),fin);o.append(pied);
  const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&(e.target.classList.add('vu'),io.unobserve(e.target))),{root:o,threshold:.15});
@@ -903,7 +948,7 @@ function fiche(f,sansHisto,venu){precharge(f);const vu=venu&&venu.querySelector&
  const ret=el('button','plus','Retour');ret.onclick=()=>history.back();
  const tete=el('div','ft');const ph=el('figure','fp');if(f.i){ph.append(photo(f,true));const c=el('figcaption');if(d.ip){c.append('Photo : '+f.cr+'. ',lien(d.ip[0],d.ip[2]||'Wikimedia Commons'));if(d.pn)c.append('. '+d.pn)}ph.append(c)}else ph.append(el('span','sans',f.n));
  const ph2=(d.ph2||[]).map(([i,g,cr,u,lic,leg])=>{const z=el('figure','fp fp2'),c=el('figcaption');c.append((leg?leg+'. ':'')+'Crédit : '+cr+'. ',lien(u,lic));z.append(photo({i,g,n:f.n+', autre vue'},true),c);return z});
- const id=el('div','fi');const nf=el('h2',null,f.n);nf.style.setProperty('--m',Math.max(...f.n.split(/[\s-]+/).map(w=>w.length)));id.append(nf);const dl=el('dl');for(const[a,b]of[['Pays',f.n2.join(', ')],['Peuple ou région',f.r],['Autres noms',(d.al||[]).join(', ')],['Famille',f.sf],['Classification',d.cl],['Matériaux',(d.mat||[]).join(', ')],['Catégorie',f.t]])if(b)dl.append(el('dt',null,a),el('dd',null,b));
+ const id=el('div','fi');const nf=el('h2',null,f.n);nf.style.setProperty('--m',Math.max(...f.n.split(/[\s-]+/).map(w=>w.length)));id.append(nf,FAVORIS.etoile(f,true));const dl=el('dl');for(const[a,b]of[['Pays',f.n2.join(', ')],['Peuple ou région',f.r],['Autres noms',(d.al||[]).join(', ')],['Famille',f.sf],['Classification',d.cl],['Matériaux',(d.mat||[]).join(', ')],['Catégorie',f.t]])if(b)dl.append(el('dt',null,a),el('dd',null,b));
  id.append(dl);if(d.o)id.append(el('h3',null,'Origine'),el('p',null,d.o));tete.append(ph,id);
  const son=el('section');son.append(el('h3',null,'Écouter'));
  if(d.so)d.so.forEach((x,i)=>son.append(lecteur(x,i)));
@@ -1046,7 +1091,7 @@ function ecouter(sansHisto){fermer();if(!sansHisto){history[history.state&&histo
   info.textContent=l.length+' instruments à écouter. La source et la licence de chaque enregistrement sont indiquées sur sa fiche.';
   for(const f of l){const x=el('div','piste');x.dataset.n=f.n;const v=f.i?el('img'):el('span','carre');if(f.i){v.src=f.i;v.alt='';v.loading='lazy'}
    const t=el('button','titre');t.append(el('b',null,f.n),el('small',null,(f.n2[0]==='Pays non précisé'?'':f.n2.join(', ')+'. ')+'Voir la fiche'));t.onclick=()=>{stop();fiche(f)};
-   const j=el('button','jouer');j.setAttribute('aria-label','Écouter '+f.n);j.onclick=()=>jouer(f,x);x.append(v,t,j,el('span','barre'));gr.append(x)}
+   const j=el('button','jouer');j.setAttribute('aria-label','Écouter '+f.n);j.onclick=()=>jouer(f,x);x.append(v,t,FAVORIS.etoile(f),j,el('span','barre'));gr.append(x)}
   [...puces.children].forEach(x=>x.classList.toggle('on',x===b))}
  for(const[k,nom]of[['','Tous'],['cordes','Cordes'],['vents','Vents'],['cuivres','Cuivres'],['percussions','Percussions'],['autres','Autres']]){if(k==='autres'&&!AVEC.some(f=>!f.fa))continue;const b=el('button',null,nom);b.onclick=()=>filtrer(k,b);puces.append(b)}
  filtrer('',puces.firstChild);o.append(h,info,puces,gr);
@@ -1940,7 +1985,7 @@ window.PASSAGE={lancer,stop,grande,forme,actif:false,source:null}})();
 const acc=$('.accueil'),B=document.body,n2=n=>n.toLocaleString('fr-FR');B.classList.add('encre');
 const btn=(t,fn,c)=>{const b=el('button',c||null,t);b.type='button';b.onclick=fn;return b};
 const ouvertP=s=>$(s).classList.contains('ouvert'),tel=innerWidth<900;
-const consigne=el('p',null,matchMedia('(hover:hover)').matches?'Cliquez sur un pays pour y entrer':'Touchez un pays. Gardez le doigt appuyé : une loupe s’ouvre.');consigne.id='consigne';acc.append(consigne);B.append(BARRE.nav);
+const consigne=el('p',null,matchMedia('(hover:hover)').matches?'Cliquez sur un pays pour y entrer':'Touchez un pays. Gardez le doigt appuyé\u00a0: une loupe s’ouvre.');consigne.id='consigne';acc.append(consigne);B.append(BARRE.nav);
 
 // --- l'accueil : un voyage en photos. Une photo de pays plein écran ; on glisse pour passer au pays suivant, on touche pour entrer.
 const VO=el('section');VO.id='voyage';VO.setAttribute('aria-label','Voyage en photos');
@@ -2029,7 +2074,7 @@ B.classList.add('pret');placer();rendre();
  m.textContent='';const ch=el('form','mch'),q=el('input');q.type='search';q.placeholder='Un instrument, un pays';q.setAttribute('aria-label','Chercher un instrument ou un pays');q.autocomplete='off';q.enterKeyHint='search';const rs=el('div','mres');ch.append(q);ch.onsubmit=e=>{e.preventDefault();const b=rs.querySelector('button');b&&b.click()};
  q.oninput=()=>{const t=sans(q.value.trim());rs.textContent='';m.classList.toggle('trouve',!!t);if(!t)return;const o=(a,b)=>sans(a.n).indexOf(t)-sans(b.n).indexOf(t)||a.n.length-b.n.length,pa=pays.filter(p=>sans(p.n).includes(t)).sort(o).slice(0,4),li=L.filter(f=>sans(f.n).includes(t)).sort(o).slice(0,12);
   for(const p of pa){const b=btn('',()=>aller(()=>{fermerFamille();plonger(p)}));b.append(el('b',null,p.n),el('small',null,p.l.length+(p.l.length>1?' instruments':' instrument')));rs.append(b)}
-  for(const f of li){const b=btn('',()=>aller(()=>fiche(f)));b.append(el('b',null,f.n),el('small',null,f.n2.join(', ')));rs.append(b)}if(!rs.children.length)rs.append(el('p',null,'Rien à ce nom pour l’instant.'))};
+  for(const f of li){const b=btn('',()=>aller(()=>fiche(f)));b.append(el('b',null,f.n),el('small',null,f.n2.join(', ')));const li=el('div','mli');b.className='ouvre-f';li.append(b,FAVORIS.etoile(f));rs.append(li)}if(!rs.children.length)rs.append(el('p',null,'Rien à ce nom pour l’instant.'))};
  const g=el('div','mg');[['Cordes','cordes'],['Vents','vents'],['Cuivres','cuivres'],['Percussions','percussions']].forEach(([t,k],i)=>{const b=btn('',()=>aller(()=>famille(k)));b.style.setProperty('--i',i);b.append(el('span',null,t),el('small',null,n2(L.filter(f=>f.fa===k).length)));g.append(b)});
  const co=el('div','mc2');CONTS.forEach(([nm],i)=>{const b=btn(nm,()=>dehors(()=>[...conts.children].find(c=>(c.dataset.nom||c.textContent)===nm).click()));b.style.setProperty('--i',i+3);co.append(b)});
  const pied=el('div','mp');pied.append(btn('Au hasard',()=>aller(()=>$('#hasard').click())),btn('Crédits',()=>aller(()=>famille('credits'))));if(teintes){const c=el('div','mt');c.append(el('span',null,'Couleur des pages'),teintes);pied.append(c)}
@@ -2126,4 +2171,6 @@ SOFTWARE.
 
 {// halo : une seule écoute pour toutes les vignettes
 let b=null,x=0,y=0,prevu=0;$('#famille').addEventListener('pointermove',e=>{const v=e.target.closest&&e.target.closest('.oeuvre');if(!v)return;b=v.querySelector('.vue');x=e.clientX;y=e.clientY;if(!prevu)prevu=requestAnimationFrame(()=>{prevu=0;const r=b.getBoundingClientRect();b.style.setProperty('--mx',x-r.left+'px');b.style.setProperty('--my',y-r.top+'px')})},{passive:true})}
+{const f0=famille;famille=(k,s)=>{FAVORIS.marque(k==='favoris');if(k==='favoris')FAVORIS.page(s);else f0(k,s)}}
+if(location.hash==='#favoris')famille('favoris',true);
 </script></body></html>
