@@ -611,6 +611,7 @@ const sans=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const lisse=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t,tourne=(a,b,t)=>a+(((b-a)%360+540)%360-180)*t;
 const COURT={'République populaire de Chine':'Chine'};
 const P={};L.forEach(f=>f.c.forEach((c,i)=>{if(c==='000')return;(P[c]||(P[c]={id:c,n:COURT[f.n2[i]]||f.n2[i],l:[]})).l.push(f)}));
+{const net=t=>(t||'').replace(/No machine-readable author provided\.\s*(.+?)(~commonswiki)?\s+assumed\s*\(based on copyright claims\)\.?/,'$1');for(const f of DATA.L){if(f.cr)f.cr=net(f.cr);for(const x of f.d.so||[])if(x.c)x.c=net(x.c)}}
 for(const p of Object.values(P))p.l.sort((a,b)=>(!!b.i)-(!!a.i)||(!!b.cr)-(!!a.cr)||a.c.length-b.c.length||a.n.localeCompare(b.n,'fr'));
 // Un instrument n'ouvre qu'un seul pays : on répartit les premières places (nom et photo jamais répétés).
 ;(()=>{const cles=f=>[sans(f.n),f.i].filter(Boolean),pris=new Map(),tete=new Map();
